@@ -24,8 +24,8 @@ agreed before you write code.
 ## Development setup
 
 ```bash
-git clone https://github.com/openreportops/openreportops.git
-cd openreportops
+git clone https://github.com/SarfarazAhmad/OpenReportOps.git
+cd OpenReportOps
 pnpm install
 pnpm verify
 ```
@@ -166,7 +166,7 @@ Maintainers only. Full instructions will be added in Phase 7; the outline is:
 6. Publish GitHub release notes.
 
 Publishing to npm and pushing to a public remote are separate, explicitly authorised steps.
-Contributors must not publish packages or push to `openreportops/openreportops`.
+Contributors must not publish packages or push to `SarfarazAhmad/OpenReportOps`.
 
 ## Questions
 

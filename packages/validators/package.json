@@ -21,14 +21,14 @@
       "import": "./dist/index.js"
     }
   },
-  "homepage": "https://github.com/openreportops/openreportops#readme",
+  "homepage": "https://github.com/SarfarazAhmad/OpenReportOps#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/openreportops/openreportops.git",
+    "url": "https://github.com/SarfarazAhmad/OpenReportOps.git",
     "directory": "packages/validators"
   },
   "bugs": {
-    "url": "https://github.com/openreportops/openreportops/issues"
+    "url": "https://github.com/SarfarazAhmad/OpenReportOps/issues"
   },
   "publishConfig": {
     "access": "public",

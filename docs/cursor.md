@@ -29,8 +29,8 @@ absolute `--root` there, since a relative one would resolve differently per proj
 ## Installing from source
 
 ```bash
-git clone https://github.com/openreportops/openreportops.git
-cd openreportops && pnpm install && pnpm build
+git clone https://github.com/SarfarazAhmad/OpenReportOps.git
+cd OpenReportOps && pnpm install && pnpm build
 ```
 
 ```json
