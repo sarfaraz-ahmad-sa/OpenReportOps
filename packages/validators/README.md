@@ -15,20 +15,20 @@ verified". This is the same principle as the parser's coverage flags, applied to
 
 ## Checks
 
-| Check | Needs a schema | Severity |
-| --- | --- | --- |
-| A referenced formula is not defined | no | error |
-| A referenced parameter is not declared | no | error |
-| A subreport target is not declared | no | warning |
-| An object is bound to something undefined | no | warning |
-| An object is placed in an undeclared section | no | warning |
-| A section renders an unknown name | no | info |
-| A declared subreport is never placed | no | info |
-| A referenced table does not exist | yes | error |
-| A referenced column does not exist in its table | yes | error |
-| A table name is ambiguous across schemas | yes | error |
-| A data type categorically disagrees with the schema | opt-in | warning |
-| A parameter nothing uses | n/a | info |
+| Check                                               | Needs a schema | Severity |
+| --------------------------------------------------- | -------------- | -------- |
+| A referenced formula is not defined                 | no             | error    |
+| A referenced parameter is not declared              | no             | error    |
+| A subreport target is not declared                  | no             | warning  |
+| An object is bound to something undefined           | no             | warning  |
+| An object is placed in an undeclared section        | no             | warning  |
+| A section renders an unknown name                   | no             | info     |
+| A declared subreport is never placed                | no             | info     |
+| A referenced table does not exist                   | yes            | error    |
+| A referenced column does not exist in its table     | yes            | error    |
+| A table name is ambiguous across schemas            | yes            | error    |
+| A data type categorically disagrees with the schema | opt-in         | warning  |
+| A parameter nothing uses                            | n/a            | info     |
 
 ## Design decisions worth knowing
 

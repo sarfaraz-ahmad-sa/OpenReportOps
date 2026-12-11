@@ -1,0 +1,43 @@
+{
+  "name": "@openreportops/engine",
+  "version": "0.1.0",
+  "description": "Report inspection orchestration shared by the OpenReportOps CLI and MCP server.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@openreportops/adapter-crystal-reports": "workspace:*",
+    "@openreportops/adapter-mysql": "workspace:*",
+    "@openreportops/adapter-postgresql": "workspace:*",
+    "@openreportops/adapter-sql-server": "workspace:*",
+    "@openreportops/analyzers": "workspace:*",
+    "@openreportops/core": "workspace:*",
+    "@openreportops/migration": "workspace:*",
+    "@openreportops/parsers": "workspace:*",
+    "@openreportops/shared": "workspace:*",
+    "@openreportops/validators": "workspace:*"
+  },
+  "devDependencies": {
+    "rimraf": "6.1.4"
+  }
+}

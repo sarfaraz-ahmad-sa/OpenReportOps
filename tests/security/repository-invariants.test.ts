@@ -213,6 +213,43 @@ describe('security: no code execution of untrusted input', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('keeps the MCP server transport to stdio, with no HTTP listener', async () => {
+    // Streamable HTTP would need an authentication and authorisation model this project has not
+    // implemented. Shipping it without one would widen the attack surface for no benefit, so the
+    // absence is asserted rather than assumed.
+    const offenders: string[] = [];
+    for (const file of await collectFiles(path.join(REPO_ROOT, 'apps', 'mcp-server'), ['.ts'])) {
+      if (file.endsWith('.test.ts')) continue;
+      const contents = await readFile(file, 'utf8');
+      const relative = path.relative(REPO_ROOT, file);
+      for (const pattern of [
+        /from\s+['"]node:http['"]/,
+        /from\s+['"]node:https['"]/,
+        /streamableHttp/,
+        /\.listen\s*\(/,
+        /from\s+['"]express['"]/,
+      ]) {
+        if (pattern.test(contents)) offenders.push(`${relative}: ${pattern.source}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('writes nothing to stdout in the MCP server outside the protocol', async () => {
+    // stdout carries the protocol. A stray log line there desynchronises the stream and breaks every
+    // subsequent request, so the server must use stderr for diagnostics.
+    const offenders: string[] = [];
+    for (const file of await collectFiles(path.join(REPO_ROOT, 'apps', 'mcp-server', 'src'), [
+      '.ts',
+    ])) {
+      if (file.endsWith('.test.ts')) continue;
+      const contents = await readFile(file, 'utf8');
+      const relative = path.relative(REPO_ROOT, file);
+      if (/console\.log\s*\(/.test(contents)) offenders.push(`${relative}: console.log`);
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it('performs no outbound network call in the engine', async () => {
     const scanned = [
       ...(await collectFiles(path.join(REPO_ROOT, 'packages'), ['.ts'])),
