@@ -1,101 +1,113 @@
 # MCP tools, resources, and prompts
 
-> **Status: planned.** No tool is implemented yet. `apps/mcp-server` is currently a
-> buildable workspace member only. This document is the reviewed interface contract for
-> Phase 3 and will be updated as tools land.
+OpenReportOps exposes its engine to AI assistants through the official Model Context Protocol
+TypeScript SDK. The MCP server is a thin, well-typed facade over the engine: business logic lives
+in `packages/`, so the CLI and the MCP server cannot drift apart.
 
-OpenReportOps exposes its engine to AI assistants through the official Model Context
-Protocol TypeScript SDK. Philosophy: the MCP server is a **thin, well-typed facade** over the
-engine. Business logic lives in `packages/`, so the CLI and MCP server cannot drift apart.
+This document is generated from the running server, so it cannot describe a tool that does not
+exist. Regenerate it rather than editing it by hand.
 
 ## Transports
 
-- **stdio** — first-class, implemented in Phase 3.
-- **Streamable HTTP** — later, opt-in, and off by default because it widens the attack
-  surface beyond the local trust boundary.
+- **stdio** — the only transport. Start the server with `--root <directory>`.
+- **Streamable HTTP** — deliberately absent. It would need an authentication and authorisation
+  model this project has not implemented, and shipping it without one would widen the attack
+  surface for no benefit. A security test asserts no HTTP listener exists.
 
-## Tool contract rules
+## Tool contract
 
-Every tool must:
+Every tool satisfies all of the following, and each is enforced by a test rather than by
+convention:
 
-1. Validate its input with a Zod schema and reject unknown or malformed fields.
-2. Resolve and validate every path against the configured analysis root.
-3. Accept provider-supplied paths as hints only; never trust them.
-4. Return a structured payload with a stable shape, plus `diagnostics` where relevant.
-5. Never return a stack trace, absolute filesystem path, connection string, or secret.
-6. Report honour: state what was checked. An unavailable check is "not checked", never
-   "passed".
-7. Perform no outbound network call and open no database connection unless the tool is
-   explicitly an introspection tool that the user opted into.
+1. Input is validated with a Zod schema. A bad argument never reaches the tool body.
+2. Every path is resolved against the analysis root and rejected if it escapes it.
+3. The result is returned both as `structuredContent` and as a text block, since many clients
+   surface only text.
+4. No stack trace, absolute path, connection string, or secret is ever returned. A failure is a
+   stable code and a sentence.
+5. A report with validation problems is a _successful_ call. Only a tool that could not run is
+   marked `isError`, so a model is not taught to retry something that worked.
+6. A result that summarises an area carries its `coverage` flag, so an empty list cannot be
+   mistaken for "the report has none".
+7. A validation result carries its `scope`, so "no errors" cannot be read as "the database was
+   verified".
 
-## Tools
+## Tools (20)
 
-| Tool                      | Purpose                                 | Key input                               | Output                                          |
-| ------------------------- | --------------------------------------- | --------------------------------------- | ----------------------------------------------- |
-| `report_inspect`          | Full normalized analysis of one report. | `path`                                  | `ReportDefinition`-shaped summary + diagnostics |
-| `report_inventory`        | Inventory reports under a directory.    | `directory`, optional depth/book limits | `ReportInventory`                               |
-| `report_get_fields`       | Fields bound to the report.             | `path`                                  | field list + provenance                         |
-| `report_get_formulas`     | Formula and expression text.            | `path`                                  | formula list (inert text)                       |
-| `report_get_parameters`   | Declared parameters.                    | `path`                                  | parameter list with shape, never values         |
-| `report_get_dependencies` | Dependency graph.                       | `path`                                  | nodes, edges, cycles                            |
-| `report_validate`         | Validate against a schema snapshot.     | `path`, `schemaId`                      | findings + explicit `scope`                     |
-| `report_compare`          | Diff two reports.                       | `leftPath`, `rightPath`                 | `ComparisonReport`                              |
-| `report_document`         | Generate documentation.                 | `path`, `format`                        | `GeneratedDocument`                             |
-| `report_migration_assess` | Assess migration effort.                | `path`, optional target platform        | `MigrationAssessment`                           |
-| `report_export_analysis`  | Export a complete analysis bundle.      | `path`                                  | bundle as JSON text                             |
+`*` marks a required argument.
 
-### Example: `report_get_dependencies`
+| Tool                        | Arguments                           | What it does                                                                                                                                                                                                                              |
+| --------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `report_check_dependencies` | `path`*                             | Dependency health only: circular references, unresolved references, and undeclared dependencies.                                                                                                                                          |
+| `report_compare`            | `left`_, `right`_                   | Structural difference between two reports: added, removed, and changed fields, formulas, parameters, tables, sections, objects, groups, and sorts, with the changed attribute named.                                                      |
+| `report_diff`               | `left`_, `right`_                   | Same as report_compare. Use whichever name the client expects.                                                                                                                                                                            |
+| `report_document`           | `path`*, `format`                   | Render a report as Markdown or JSON. The output is deterministic, so regenerating it produces no diff when nothing changed.                                                                                                               |
+| `report_export_analysis`    | `path`*, `schema`, `checkDataTypes` | Everything about one report in a single response: the analysis document, the validation scope and summary, and the migration assessment summary.                                                                                          |
+| `report_get_dependencies`   | `path`*                             | The dependency graph: tables, fields, formulas, parameters, sections, and subreports, plus any circular dependency. Use this to answer "what does this report need?"                                                                      |
+| `report_get_fields`         | `path`*                             | Database fields bound to the report, with their data type and source column when known.                                                                                                                                                   |
+| `report_get_formulas`       | `path`*                             | Formula and expression text. The text is returned as inert data: OpenReportOps never evaluates it. Explain or translate it, but do not assume it has been run.                                                                            |
+| `report_get_metadata`       | `path`*                             | Format, format version, provenance, and any format-specific metadata for one report.                                                                                                                                                      |
+| `report_get_objects`        | `path`*                             | Objects placed in sections, with position, size, font, and the field they are bound to, including conditional formatting formulas.                                                                                                        |
+| `report_get_parameters`     | `path`*                             | Declared parameters with kind, type, and requiredness. Only the presence of a default value is reported, never the value itself, because a default can contain customer data.                                                             |
+| `report_get_sections`       | `path`*                             | Sections, groups, and record sorts: the report layout structure rather than its data.                                                                                                                                                     |
+| `report_get_tables`         | `path`*                             | Tables, views, and command objects the report reads, with their columns when the source reported them.                                                                                                                                    |
+| `report_inspect`            | `path`*                             | Full analysis of one report: metadata, counts per area, coverage, and the dependency graph. Coverage tells you which areas were actually read, so an empty list is never mistaken for "the report has none".                              |
+| `report_inventory`          | `directory`                         | Counts of fields, parameters, formulas, and subreports for every readable report under a directory.                                                                                                                                       |
+| `report_list`               | `directory`                         | List the report definitions OpenReportOps can read under a directory. Reports it cannot read are skipped, and the walk is bounded by depth, file count, and file size.                                                                    |
+| `report_migration_assess`   | `path`*, `target`                   | Assess what it would take to move a report to Power BI, SSRS, or an unspecified target. Separates concepts the target has no equivalent for from mechanical work, and reports an `unknown` effort when part of the report was never read. |
+| `report_migration_document` | `path`*, `target`                   | Render a migration assessment as a Markdown document suitable for sharing with a team.                                                                                                                                                    |
+| `report_validate`           | `path`*, `schema`, `checkDataTypes` | Validate a report, optionally against a schema snapshot. The result always includes a `scope` field saying which checks ran, so "no errors" must never be reported as "the database was verified" when no schema was supplied.            |
+| `report_verify_database`    | `path`*, `schema`, `checkDataTypes` | Compare a report against a schema snapshot for missing tables and columns. Returns `checked: false` with a reason when no snapshot was supplied, rather than an empty finding list that reads as a pass.                                  |
 
-Input:
+## Resources (3)
 
-```json
-{ "path": "examples/report-definitions/sales-summary.json" }
-```
+Resource URIs are names the server resolves, not paths, so a client cannot use a resource to probe
+the file system.
 
-Output shape (abridged):
+| URI                            | Contents                                                                                                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `openreportops://capabilities` | The adapters this server has loaded and the capability flags each one declares. A flag of false means the area is not extracted for that format, not that the report lacks it. |
+| `openreportops://formats`      | Formats OpenReportOps recognises, including ones it deliberately does not parse, so a refusal can be explained rather than guessed at.                                         |
+| `openreportops://limits`       | The bounds this server enforces on every operation. Exceeding one produces a clear failure rather than a partial result.                                                       |
+
+## Prompts (7)
+
+Prompts are advisory text. Each one instructs the assistant to check the coverage field before
+asserting anything about an area and to say when a check did not run, because the failure mode this
+project exists to prevent is a confident answer about a report nobody verified.
+
+| Prompt                | Arguments        | Use                                                                             |
+| --------------------- | ---------------- | ------------------------------------------------------------------------------- |
+| `compare-versions`    | `left`, `right`  | Explain what changed between two reports and whether it matters.                |
+| `explain-formulas`    | `path`           | Explain what each formula does, in dependency order.                            |
+| `explain-report`      | `path`           | Summarise a report in plain language for someone who has to maintain or use it. |
+| `find-missing-fields` | `path`           | Check a report against a schema snapshot and explain what is broken.            |
+| `map-dependencies`    | `path`           | Describe everything a report depends on internally and externally.              |
+| `plan-migration`      | `path`, `target` | Plan moving a report to Power BI or SSRS.                                       |
+| `plan-safe-edit`      | `path`, `change` | Plan a change to a report and identify everything it would affect.              |
+
+## Client setup
+
+| Client         | Guide                                  |
+| -------------- | -------------------------------------- |
+| Claude Code    | [claude-code.md](claude-code.md)       |
+| Claude Desktop | [claude-desktop.md](claude-desktop.md) |
+| GitHub Copilot | [copilot.md](copilot.md)               |
+| Cursor         | [cursor.md](cursor.md)                 |
+
+## Example
 
 ```json
 {
-  "report": "Sales Summary",
-  "nodes": [
-    { "id": "table:dbo.Orders", "kind": "table", "label": "dbo.Orders", "resolved": false },
-    { "id": "formula:NetTotal", "kind": "formula", "label": "NetTotal", "resolved": true }
-  ],
-  "edges": [{ "from": "formula:NetTotal", "to": "table:dbo.Orders", "kind": "depends-on" }],
-  "cycles": [],
-  "diagnostics": []
+  "mcpServers": {
+    "openreportops": {
+      "command": "npx",
+      "args": ["-y", "@openreportops/mcp-server", "--root", "/absolute/path/to/reports"]
+    }
+  }
 }
 ```
 
-## Resources
-
-Read-only context a client can pull without calling a tool:
-
-| URI template                           | Contents                                               |
-| -------------------------------------- | ------------------------------------------------------ |
-| `openreportops://schema-snapshot/{id}` | A credential-free `SchemaSnapshot`.                    |
-| `openreportops://capabilities`         | Registered adapters and their honest capability flags. |
-| `openreportops://limits`               | Effective `ResourceLimits`.                            |
-
-Resource URIs are opaque ids, never filesystem paths, so a client cannot use a resource to
-probe the host file system.
-
-## Prompts
-
-| Prompt             | Purpose                                                    |
-| ------------------ | ---------------------------------------------------------- |
-| `explain-report`   | Summarize a report in plain language for a business user.  |
-| `migration-plan`   | Produce a migration plan from a `MigrationAssessment`.     |
-| `validate-and-fix` | Explain validation findings and propose remediation steps. |
-
-Prompts are advisory text. They must not instruct a model to execute SQL, and any SQL a model
-produces is for human review only — OpenReportOps never executes it.
-
-## Security notes specific to MCP
-
-- The MCP server process reads only under its configured root.
-- Tool results are size-bounded by the same `ResourceLimits` as the CLI.
-- Errors are mapped to `{ code, message }` using the `ErrorCode` vocabulary, with fixed
-  messages and no internal detail.
-- Write operations are out of scope for v0.1.0. If they are ever added, they must be opt-in
-  and confined to an explicitly configured output directory.
+`--root` is required and has no default. A server that defaulted to the working directory could
+expose whatever happened to be there, so the root is a decision the operator makes once, at
+start-up.
