@@ -1,0 +1,376 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openreportops.dev/schemas/report-definition-1.0.json",
+  "title": "OpenReportOps report definition",
+  "description": "A versioned, platform-neutral report definition. Producers export to this format so that OpenReportOps can analyse, compare, validate, and document a report without access to the original reporting platform. Connection secrets must be removed before export; OpenReportOps drops any that remain and reports where they were found.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "report"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": {
+      "const": "openreportops.report-definition",
+      "description": "Format identifier. Must appear within the first 8192 bytes so that automatic format routing can recognise the file with a single bounded read."
+    },
+    "formatVersion": {
+      "const": "1.0",
+      "description": "Version of this format that the document conforms to."
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "metadata": {
+          "type": "object",
+          "description": "Producer-specific scalar attributes that do not fit the normalized model.",
+          "additionalProperties": { "type": ["string", "number", "boolean"] }
+        }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "description": "Declared report parameters. Default values are recorded as present or absent and are never emitted: they may contain customer data.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["discrete", "range", "multi-value", "unknown"], "default": "unknown" },
+          "valueType": {
+            "enum": ["string", "number", "date", "boolean", "blob", "unknown"],
+            "default": "unknown"
+          },
+          "required": { "type": "boolean" },
+          "defaultValue": {},
+          "origin": { "type": "string", "minLength": 1 },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "dataType": { "$ref": "#/$defs/dataType" },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Fully qualified source column, e.g. dbo.Orders.OrderId."
+          },
+          "origin": { "type": "string", "minLength": 1 },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "formulas": {
+      "type": "array",
+      "description": "Formula and expression text. Treat as untrusted: OpenReportOps never evaluates it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "text"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "kind": {
+            "enum": ["formula", "sql-expression", "summary", "running-total", "unknown"],
+            "default": "formula"
+          },
+          "text": { "type": "string" },
+          "dependsOn": { "type": "array", "items": { "type": "string" } },
+          "origin": { "type": "string", "minLength": 1 },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "kind": {
+            "enum": [
+              "report-header",
+              "page-header",
+              "group-header",
+              "detail",
+              "group-footer",
+              "page-footer",
+              "report-footer",
+              "subreport",
+              "unknown"
+            ],
+            "default": "unknown"
+          },
+          "fields": { "type": "array", "items": { "type": "string" }, "default": [] },
+          "level": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "objects": {
+      "type": "array",
+      "description": "Objects placed in sections. Used for layout analysis and for guarding destructive edits.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "section"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "kind": {
+            "enum": [
+              "field",
+              "formula",
+              "parameter",
+              "summary",
+              "text",
+              "line",
+              "box",
+              "picture",
+              "subreport",
+              "chart",
+              "cross-tab",
+              "unknown"
+            ],
+            "default": "unknown"
+          },
+          "section": { "type": "string", "minLength": 1 },
+          "text": { "type": "string" },
+          "boundTo": { "type": "string", "minLength": 1 },
+          "embeddedFields": { "type": "array", "items": { "type": "string" } },
+          "font": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "family": { "type": "string" },
+              "size": { "type": "number", "exclusiveMinimum": 0 },
+              "bold": { "type": "boolean" },
+              "italic": { "type": "boolean" },
+              "underline": { "type": "boolean" },
+              "color": { "type": "string" }
+            }
+          },
+          "geometry": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y", "width", "height"],
+            "properties": {
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "width": { "type": "number" },
+              "height": { "type": "number" },
+              "unit": { "enum": ["twips", "points", "pixels", "unknown"], "default": "unknown" }
+            }
+          },
+          "conditionalFormulas": { "type": "object", "additionalProperties": { "type": "string" } },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "fields": { "type": "array", "items": { "type": "string" }, "default": [] },
+          "direction": { "enum": ["ascending", "descending"] },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "sorts": {
+      "type": "array",
+      "description": "Record sorts, ordered from primary to least significant.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field"],
+        "properties": {
+          "field": { "type": "string", "minLength": 1 },
+          "direction": { "enum": ["ascending", "descending"], "default": "ascending" },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "runningTotals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "field": { "type": "string", "minLength": 1 },
+          "operation": {
+            "enum": ["sum", "count", "distinct-count", "average", "minimum", "maximum", "unknown"],
+            "default": "unknown"
+          },
+          "evaluateOn": { "type": "string", "default": "each-record" },
+          "resetOn": { "type": "string", "default": "never" },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "pageSetup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paperSize": { "type": "string" },
+        "orientation": { "enum": ["portrait", "landscape"] },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "margins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["top", "right", "bottom", "left"],
+          "properties": {
+            "top": { "type": "number" },
+            "right": { "type": "number" },
+            "bottom": { "type": "number" },
+            "left": { "type": "number" }
+          }
+        },
+        "unit": { "enum": ["twips", "points", "pixels", "unknown"], "default": "unknown" },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    },
+    "subreports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "target"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "resolvedPath": { "type": "string" },
+          "linkFields": { "type": "array", "items": { "type": "string" }, "default": [] },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "dataSources": {
+      "type": "array",
+      "description": "Data sources without credentials. Connection strings, user names, and passwords must be removed before export.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind"],
+        "properties": {
+          "kind": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "server": { "type": "string" },
+          "database": { "type": "string" },
+          "commandText": { "type": "string" },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "kind": {
+            "enum": ["table", "view", "command", "procedure", "expression", "unknown"],
+            "default": "table"
+          },
+          "provider": { "type": "string" },
+          "server": { "type": "string" },
+          "database": { "type": "string" },
+          "commandText": { "type": "string" },
+          "fields": { "type": "array", "items": { "type": "string" }, "default": [] },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "selectionFormula": { "type": "string" },
+    "groupSelectionFormula": { "type": "string" },
+    "references": {
+      "type": "array",
+      "description": "Optional. When present it is treated as authoritative and OpenReportOps will not derive references itself.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "raw", "name", "confidence"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": {
+            "enum": [
+              "database-table",
+              "database-view",
+              "stored-procedure",
+              "expression-field",
+              "subreport",
+              "parameter",
+              "unresolved"
+            ]
+          },
+          "raw": { "type": "string" },
+          "name": { "type": "string", "minLength": 1 },
+          "container": { "type": "string" },
+          "origin": { "type": "string" },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "description": "Legacy flat dependency declaration, supported so that a producer without a full table list can still declare its database objects.",
+      "additionalProperties": false,
+      "properties": {
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "kind": {
+                "enum": ["database-table", "database-view", "stored-procedure"],
+                "default": "database-table"
+              }
+            }
+          }
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "kind": { "const": "database-view" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "confidence": {
+      "enum": ["exact", "derived", "heuristic", "unknown"],
+      "description": "How the value was obtained. `exact` comes from an authoritative field, `derived` is computed, `heuristic` is inferred and may be wrong, `unknown` means the concept exists but could not be read."
+    },
+    "dataType": {
+      "enum": ["string", "number", "date", "boolean", "blob", "unknown"]
+    }
+  }
+}

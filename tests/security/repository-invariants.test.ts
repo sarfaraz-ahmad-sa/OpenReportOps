@@ -5,6 +5,18 @@ import { describe, expect, it } from 'vitest';
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
+/**
+ * Files that legitimately contain credential-shaped literals.
+ *
+ * Both are redaction tests, which cannot prove that a secret is dropped without first
+ * supplying one. Every entry needs a reason, and its literal must be obviously fake.
+ * Everything else in the repository is checked strictly.
+ */
+const CREDENTIAL_LITERAL_ALLOWLIST: readonly string[] = [
+  'examples/report-definitions/credentials-sample.json',
+  'packages/parsers/src/json-report-adapter.test.ts',
+];
+
 /** Directories that hold generated output or vendored code, never hand-written source. */
 const GENERATED_DIRECTORIES = new Set(['node_modules', 'dist', 'coverage', '.artifacts']);
 
@@ -45,10 +57,8 @@ describe('security: no secrets committed', () => {
 
     const offenders: string[] = [];
     for (const file of files) {
-      const relative = path.relative(REPO_ROOT, file);
-      // Fixtures exist precisely to prove redaction works, so they legitimately
-      // contain credential-shaped strings.
-      if (relative.includes('credentials-sample')) continue;
+      const relative = path.relative(REPO_ROOT, file).split(path.sep).join('/');
+      if (CREDENTIAL_LITERAL_ALLOWLIST.includes(relative)) continue;
       const contents = await readFile(file, 'utf8');
       for (const match of contents.matchAll(suspicious)) {
         offenders.push(`${relative}: ${match[0].slice(0, 40)}`);

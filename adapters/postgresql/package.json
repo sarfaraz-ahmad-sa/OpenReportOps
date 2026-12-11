@@ -27,7 +27,8 @@
   },
   "dependencies": {
     "@openreportops/core": "workspace:*",
-    "@openreportops/shared": "workspace:*"
+    "@openreportops/shared": "workspace:*",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "rimraf": "6.1.4"
