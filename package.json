@@ -12,13 +12,13 @@
     "migration",
     "static-analysis"
   ],
-  "homepage": "https://github.com/SarfarazAhmad/OpenReportOps#readme",
+  "homepage": "https://github.com/sarfaraz-ahmad-sa/OpenReportOps#readme",
   "bugs": {
-    "url": "https://github.com/SarfarazAhmad/OpenReportOps/issues"
+    "url": "https://github.com/sarfaraz-ahmad-sa/OpenReportOps/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/SarfarazAhmad/OpenReportOps.git"
+    "url": "https://github.com/sarfaraz-ahmad-sa/OpenReportOps.git"
   },
   "license": "MIT",
   "type": "module",

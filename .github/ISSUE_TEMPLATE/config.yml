@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
-    url: https://github.com/SarfarazAhmad/OpenReportOps/security/advisories/new
+    url: https://github.com/sarfaraz-ahmad-sa/OpenReportOps/security/advisories/new
     about: Please report vulnerabilities privately. Do not open a public issue.
   - name: Question or usage help
-    url: https://github.com/SarfarazAhmad/OpenReportOps/discussions
+    url: https://github.com/sarfaraz-ahmad-sa/OpenReportOps/discussions
     about: Ask questions and share ideas with the community.
   - name: What is actually implemented?
-    url: https://github.com/SarfarazAhmad/OpenReportOps/blob/main/docs/roadmap.md
+    url: https://github.com/sarfaraz-ahmad-sa/OpenReportOps/blob/main/docs/roadmap.md
     about: Check phase status before filing a bug about an unimplemented feature.

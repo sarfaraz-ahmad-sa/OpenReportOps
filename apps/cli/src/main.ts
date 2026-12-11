@@ -67,7 +67,7 @@ Examples:
   $ openreportops database verify report.json --schema snapshot.json
   $ openreportops migration assess report.json --target power-bi
 
-Documentation: https://github.com/SarfarazAhmad/OpenReportOps
+Documentation: https://github.com/sarfaraz-ahmad-sa/OpenReportOps
 `,
   );
 

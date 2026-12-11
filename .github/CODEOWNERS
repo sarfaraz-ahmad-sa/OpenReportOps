@@ -1,19 +1,19 @@
 # Default owners for everything in the repository.
 # Reviewers are requested automatically until more specific rules below match.
-*                       @SarfarazAhmad
+*                       @sarfaraz-ahmad-sa
 
 # The domain model and adapter contracts are the project's public surface.
-/packages/core/         @SarfarazAhmad
-/adapters/              @SarfarazAhmad
+/packages/core/         @sarfaraz-ahmad-sa
+/adapters/              @sarfaraz-ahmad-sa
 
 # Security-sensitive policy lives here and changes require extra scrutiny.
-/packages/shared/src/paths.ts  @SarfarazAhmad
-/SECURITY.md            @SarfarazAhmad
-/docs/security.md       @SarfarazAhmad
+/packages/shared/src/paths.ts  @sarfaraz-ahmad-sa
+/SECURITY.md            @sarfaraz-ahmad-sa
+/docs/security.md       @sarfaraz-ahmad-sa
 
 # Cross-cutting boundaries.
-/.github/               @SarfarazAhmad
-/package.json           @SarfarazAhmad
-/tsconfig.base.json     @SarfarazAhmad
-/vitest.config.ts       @SarfarazAhmad
-/eslint.config.js       @SarfarazAhmad
+/.github/               @sarfaraz-ahmad-sa
+/package.json           @sarfaraz-ahmad-sa
+/tsconfig.base.json     @sarfaraz-ahmad-sa
+/vitest.config.ts       @sarfaraz-ahmad-sa
+/eslint.config.js       @sarfaraz-ahmad-sa

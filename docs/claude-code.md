@@ -25,7 +25,7 @@ You should see `openreportops` with twenty tools.
 Until the package is published to npm, point Claude at the built binary:
 
 ```bash
-git clone https://github.com/SarfarazAhmad/OpenReportOps.git
+git clone https://github.com/sarfaraz-ahmad-sa/OpenReportOps.git
 cd OpenReportOps && pnpm install && pnpm build
 claude mcp add openreportops -- node "$PWD/apps/mcp-server/dist/main.js" --root /path/to/your/reports
 ```
