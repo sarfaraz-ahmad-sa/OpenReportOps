@@ -4,29 +4,29 @@ Command-line interface, installed as the `openreportops` binary.
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `inspect <file>` | Analyze one report: structure, dependencies, findings. |
-| `inventory [directory]` | List every readable report under a directory with its counts. |
-| `validate <file> [--schema <file>]` | Validate, optionally against a schema snapshot. |
-| `compare <left> <right>` | Report what changed between two reports. |
-| `document <file> [--format markdown\|json]` | Generate documentation. |
-| `dependencies <file>` | Print the dependency graph. |
-| `database snapshot` | Capture a read-only schema snapshot. |
-| `database verify <file> --schema <file>` | Check a report against a snapshot. |
-| `migration assess <file> [--target power-bi\|ssrs]` | Assess migration readiness. |
+| Command                                             | Purpose                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------- |
+| `inspect <file>`                                    | Analyze one report: structure, dependencies, findings.        |
+| `inventory [directory]`                             | List every readable report under a directory with its counts. |
+| `validate <file> [--schema <file>]`                 | Validate, optionally against a schema snapshot.               |
+| `compare <left> <right>`                            | Report what changed between two reports.                      |
+| `document <file> [--format markdown\|json]`         | Generate documentation.                                       |
+| `dependencies <file>`                               | Print the dependency graph.                                   |
+| `database snapshot`                                 | Capture a read-only schema snapshot.                          |
+| `database verify <file> --schema <file>`            | Check a report against a snapshot.                            |
+| `migration assess <file> [--target power-bi\|ssrs]` | Assess migration readiness.                                   |
 
 Only commands with a working implementation are registered. A `--help` that listed a command that does
 nothing would be worse than a shorter list, because a user would trust it.
 
 ## Exit codes
 
-| Code | Meaning |
-| --- | --- |
-| 0 | Success, and nothing wrong was found. |
-| 1 | The command ran and found error-severity problems. |
-| 2 | The arguments were wrong. |
-| 3 | The command could not run: unreadable input, unsupported format, or a resource limit. |
+| Code | Meaning                                                                               |
+| ---- | ------------------------------------------------------------------------------------- |
+| 0    | Success, and nothing wrong was found.                                                 |
+| 1    | The command ran and found error-severity problems.                                    |
+| 2    | The arguments were wrong.                                                             |
+| 3    | The command could not run: unreadable input, unsupported format, or a resource limit. |
 
 `1` and `3` are deliberately distinct. A CI job legitimately needs to tell "the report has problems" from
 "the tool could not run", and collapsing them would make a broken invocation look like a finding. Both are
@@ -60,7 +60,7 @@ in shell history or in a process listing.
 
 ## Notes
 
-- **Honest output.** `inspect` prints which areas were *not* read, and `validate` warns on stderr when no
+- **Honest output.** `inspect` prints which areas were _not_ read, and `validate` warns on stderr when no
   schema was supplied. Both exist so an empty list is never read as "none" and "no errors" is never read as
   "the database was verified".
 - **Bounded.** Every walk and every read is bounded by depth, file count, and file size, configurable with

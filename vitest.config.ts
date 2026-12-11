@@ -11,6 +11,7 @@ import { defineConfig } from 'vitest/config';
 const workspaceAliases: Record<string, string> = {
   '@openreportops/shared': './packages/shared/src/index.ts',
   '@openreportops/core': './packages/core/src/index.ts',
+  '@openreportops/engine': './packages/engine/src/index.ts',
   '@openreportops/parsers': './packages/parsers/src/index.ts',
   '@openreportops/analyzers': './packages/analyzers/src/index.ts',
   '@openreportops/validators': './packages/validators/src/index.ts',
