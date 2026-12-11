@@ -2,6 +2,17 @@
   "name": "@openreportops/mcp-server",
   "version": "0.1.0",
   "description": "Model Context Protocol server exposing OpenReportOps capabilities to AI assistants.",
+  "keywords": [
+    "ai",
+    "claude",
+    "crystal-reports",
+    "mcp",
+    "migration",
+    "model-context-protocol",
+    "report-analysis",
+    "reporting",
+    "sql"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,6 +22,22 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "bin": {
+    "openreportops-mcp": "./dist/main.js"
+  },
+  "homepage": "https://github.com/openreportops/openreportops#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openreportops/openreportops.git",
+    "directory": "apps/mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/openreportops/openreportops/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "files": [
     "dist",
@@ -36,11 +63,7 @@
     "@openreportops/validators": "workspace:*",
     "zod": "4.6.7"
   },
-  "private": true,
   "devDependencies": {
     "rimraf": "6.1.4"
-  },
-  "bin": {
-    "openreportops-mcp": "./dist/main.js"
   }
 }

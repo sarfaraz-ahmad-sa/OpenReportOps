@@ -2,6 +2,16 @@
   "name": "@openreportops/analyzers",
   "version": "0.1.0",
   "description": "Dependency, formula, and comparison analysis for OpenReportOps.",
+  "keywords": [
+    "crystal-reports",
+    "dependency-analysis",
+    "mcp",
+    "migration",
+    "report-analysis",
+    "reporting",
+    "sql",
+    "static-analysis"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,6 +21,19 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "homepage": "https://github.com/openreportops/openreportops#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openreportops/openreportops.git",
+    "directory": "packages/analyzers"
+  },
+  "bugs": {
+    "url": "https://github.com/openreportops/openreportops/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "files": [
     "dist",

@@ -1,0 +1,143 @@
+name: Release
+
+# Publishing is a deliberate act: this workflow only runs for a version tag, and it refuses to run
+# against a branch. Nothing here publishes on a push to main.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Build and verify every package without publishing.'
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  verify:
+    name: Verify before publishing
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          # The registry is configured here rather than in a step so the token is never echoed.
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The full gate, not a subset. A release that skipped the tests would be published on faith.
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Typecheck tests
+        run: pnpm typecheck:tests
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm test
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
+
+  publish:
+    name: Publish packages
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # Provenance requires an OIDC token, which is why `id-token` is requested and `contents` is read-only.
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      # The tag must match the version in the manifests, or a release could be published under a name
+      # nobody expects and could never be reproduced.
+      - name: Verify the tag matches the package versions
+        run: |
+          set -eu
+          tag="${GITHUB_REF_NAME#v}"
+          version=$(node -p "require('./package.json').version")
+          if [ "$tag" != "$version" ]; then
+            echo "Tag v$tag does not match package version $version." >&2
+            exit 1
+          fi
+          echo "Tag v$tag matches the workspace version."
+
+      - name: Pack and inspect every package
+        run: |
+          set -eu
+          mkdir -p .artifacts/packed
+          for dir in packages/* adapters/* apps/*; do
+            (cd "$dir" && pnpm pack --pack-destination "$GITHUB_WORKSPACE/.artifacts/packed")
+          done
+          ls -la .artifacts/packed
+
+      # `--no-git-checks` is required because pnpm refuses to publish from a dirty tree, and the pack step
+      # above writes into `.artifacts/`. The artifacts are git-ignored, so the tree is otherwise clean.
+      - name: Publish
+        if: ${{ github.event_name == 'push' || inputs.dry-run == false }}
+        run: pnpm -r publish --access public --no-git-checks --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Report a dry run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run != false }}
+        run: 'Dry run - every package was built and packed, and nothing was published.'
+
+      - name: Upload packed artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: packed-packages
+          path: .artifacts/packed
+          retention-days: 14
+          if-no-files-found: ignore

@@ -2,6 +2,16 @@
   "name": "@openreportops/adapter-crystal-reports",
   "version": "0.1.0",
   "description": "Crystal Reports adapter for OpenReportOps, limited to verified export formats.",
+  "keywords": [
+    "crystal-reports",
+    "mcp",
+    "migration",
+    "report-analysis",
+    "reporting",
+    "sap",
+    "sql",
+    "windows"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,6 +21,19 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "homepage": "https://github.com/openreportops/openreportops#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openreportops/openreportops.git",
+    "directory": "adapters/crystal-reports"
+  },
+  "bugs": {
+    "url": "https://github.com/openreportops/openreportops/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "files": [
     "dist",

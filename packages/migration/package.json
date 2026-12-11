@@ -2,6 +2,17 @@
   "name": "@openreportops/migration",
   "version": "0.1.0",
   "description": "Migration assessment and documentation generation for OpenReportOps.",
+  "keywords": [
+    "crystal-reports",
+    "documentation",
+    "mcp",
+    "migration",
+    "power-bi",
+    "report-analysis",
+    "reporting",
+    "sql",
+    "ssrs"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,6 +22,19 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "homepage": "https://github.com/openreportops/openreportops#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openreportops/openreportops.git",
+    "directory": "packages/migration"
+  },
+  "bugs": {
+    "url": "https://github.com/openreportops/openreportops/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "files": [
     "dist",

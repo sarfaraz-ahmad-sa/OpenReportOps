@@ -2,6 +2,16 @@
   "name": "@openreportops/cli",
   "version": "0.1.0",
   "description": "Command-line interface for OpenReportOps.",
+  "keywords": [
+    "cli",
+    "crystal-reports",
+    "developer-tools",
+    "mcp",
+    "migration",
+    "report-analysis",
+    "reporting",
+    "sql"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,6 +21,22 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "bin": {
+    "openreportops": "./dist/main.js"
+  },
+  "homepage": "https://github.com/openreportops/openreportops#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openreportops/openreportops.git",
+    "directory": "apps/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/openreportops/openreportops/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "files": [
     "dist",
@@ -38,11 +64,7 @@
     "@openreportops/validators": "workspace:*",
     "commander": "15.1.0"
   },
-  "private": true,
   "devDependencies": {
     "rimraf": "6.1.4"
-  },
-  "bin": {
-    "openreportops": "./dist/main.js"
   }
 }
