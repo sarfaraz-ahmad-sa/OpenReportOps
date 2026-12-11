@@ -46,7 +46,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           # The SDK builds net48; the runtime it targets is the Windows .NET Framework.
           dotnet-version: '8.0.x'
@@ -97,7 +97,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
 
