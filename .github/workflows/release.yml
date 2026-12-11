@@ -135,7 +135,7 @@ jobs:
 
       - name: Upload packed artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: packed-packages
           path: .artifacts/packed
