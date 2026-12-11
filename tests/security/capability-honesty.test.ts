@@ -90,22 +90,48 @@ describe('security: capability claims stay honest', () => {
   });
 });
 
+/**
+ * Namespaces that exist solely to describe a database.
+ *
+ * A view may only come from one of these. The previous form of this test required every view to be in
+ * `INFORMATION_SCHEMA`, which is too narrow: foreign keys and index uniqueness are not exposed there
+ * usefully, so the adapters read `sys` and `pg_catalog` for those. The real invariant is not "one
+ * namespace" but "no user data" — a catalogue view describes the schema, and reading it cannot expose
+ * a row of business data.
+ */
+const METADATA_NAMESPACES: readonly string[] = ['information_schema.', 'sys.', 'pg_catalog.'];
+
+function assertMetadataCatalogues(views: readonly string[], adapter: string): void {
+  expect(views.length, `${adapter} must declare its catalogue views`).toBeGreaterThan(0);
+  for (const view of views) {
+    const normalized = view.toLowerCase();
+    expect(
+      METADATA_NAMESPACES.some((namespace) => normalized.startsWith(namespace)),
+      `${adapter} reads "${view}", which is not a metadata catalogue namespace`,
+    ).toBe(true);
+  }
+}
+
 describe('security: database adapters stay read-only', () => {
-  it('restricts SQL Server introspection to metadata catalogue views', () => {
-    for (const view of MSSQL_VIEWS) {
-      expect(view.toUpperCase().startsWith('INFORMATION_SCHEMA')).toBe(true);
-    }
+  it('restricts SQL Server introspection to metadata catalogue namespaces', () => {
+    assertMetadataCatalogues(MSSQL_VIEWS, 'sql-server');
   });
 
-  it('restricts PostgreSQL introspection to metadata catalogue views', () => {
-    for (const view of PG_VIEWS) {
-      expect(view.startsWith('information_schema')).toBe(true);
-    }
+  it('restricts PostgreSQL introspection to metadata catalogue namespaces', () => {
+    assertMetadataCatalogues(PG_VIEWS, 'postgresql');
   });
 
-  it('restricts MySQL introspection to metadata catalogue views', () => {
-    for (const view of MYSQL_VIEWS) {
-      expect(view.toUpperCase().startsWith('INFORMATION_SCHEMA')).toBe(true);
+  it('restricts MySQL introspection to metadata catalogue namespaces', () => {
+    assertMetadataCatalogues(MYSQL_VIEWS, 'mysql');
+  });
+
+  it('names no user table or data column in any catalogue list', () => {
+    // A catalogue view is a description of the schema. If a real table name appeared here, it would
+    // mean an adapter had started reading business data.
+    for (const views of [MSSQL_VIEWS, PG_VIEWS, MYSQL_VIEWS]) {
+      for (const view of views) {
+        expect(view).not.toMatch(/(orders|customers|invoices|employees|users)\b/i);
+      }
     }
   });
 
