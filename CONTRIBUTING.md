@@ -68,16 +68,37 @@ These are not stylistic preferences; they are the project's correctness contract
    pnpm verify
    ```
 
-   Or the individual steps, which is faster while iterating:
+   Or the individual steps, which is faster while iterating. **`pnpm build` must come first:**
+   lint and typecheck resolve cross-package types through each package's `dist/`, so running
+   them against an unbuilt tree produces thousands of spurious type errors. See
+   [docs/installation.md](docs/installation.md#5-build-before-lint-and-typecheck).
 
    ```bash
+   pnpm build
    pnpm format:check
    pnpm lint
    pnpm typecheck
    pnpm typecheck:tests
    pnpm test
-   pnpm build
    ```
+
+   To run the whole gate against a tree with no build output — the same starting point as a
+   fresh CI checkout — use:
+
+   ```bash
+   pnpm verify:clean
+   ```
+
+   It deletes every `dist/` directory, fails if any `dist/` survives or a workspace member has no
+   `clean` script, and then runs the full gate. Run it before opening a pull request when your
+   change touches the build, the TypeScript configuration, or a package boundary.
+
+   **The C# bridge is not covered by `pnpm verify`.** It needs a .NET SDK, which is not part of the
+   Node toolchain, so `adapters/crystal-reports/bridge` is compiled by the separate
+   [`crystal-bridge` workflow](.github/workflows/crystal-bridge.yml) on Windows. If you change
+   anything under the bridge, build it locally before opening the pull request — a compile error
+   there will pass every TypeScript gate. See
+   [docs/crystal-reports.md](docs/crystal-reports.md#building-the-windows-bridge).
 
 4. Open a pull request against `main` and fill in the template. CI must be green.
 5. Respond to review feedback. Maintainers squash-merge when the change is ready.
@@ -131,8 +152,11 @@ test(security): cover symlink escape through realpath
 3. Set `main`, `types`, and `exports` to point at `dist/`.
 4. Add the package to `pnpm-workspace.yaml` if it is in a new top-level directory.
 5. Add an alias entry in `vitest.config.ts` and `tsconfig.json` so tests resolve sources.
-6. Add a CI job entry if the package needs a different toolchain.
-7. Reference it from the composition root (`apps/cli` or `apps/mcp-server`), never by import
+6. Keep the `clean` script (`rimraf dist`). `pnpm verify:clean` runs
+   `scripts/assert-clean.js`, which fails if any workspace member lacks a `clean` script or
+   still has a `dist/` directory after cleaning. A new package without one breaks the gate.
+7. Add a CI job entry if the package needs a different toolchain.
+8. Reference it from the composition root (`apps/cli` or `apps/mcp-server`), never by import
    side effect.
 
 ## Fixtures

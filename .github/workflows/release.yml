@@ -47,6 +47,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Build must run before lint and typecheck: both resolve cross-package types through each package's
+      # `dist/`, which does not exist in a fresh clone. See the same note in ci.yml.
+      - name: Build
+        run: pnpm build
+
       # The full gate, not a subset. A release that skipped the tests would be published on faith.
       - name: Check formatting
         run: pnpm format:check
@@ -59,9 +64,6 @@ jobs:
 
       - name: Typecheck tests
         run: pnpm typecheck:tests
-
-      - name: Build
-        run: pnpm build
 
       - name: Test
         run: pnpm test

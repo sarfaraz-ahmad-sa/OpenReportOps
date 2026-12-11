@@ -89,6 +89,31 @@ namespace OpenReportOps.CrystalBridge.Reporting
                 });
         }
 
+        /// <summary>Verifies the report's stored database references against the current database.</summary>
+        /// <remarks>
+        /// The work lives in <see cref="ReportVerifier"/>, which owns the connection-override handling and
+        /// the message classification. This method is the operation entry point the bridge dispatches to.
+        /// </remarks>
+        public string VerifyDatabase(JsonValue parameters)
+        {
+            var verifier = new ReportVerifier(this, _log);
+            return verifier.Verify(parameters);
+        }
+
+        /// <summary>Exports the report to a file in one of the supported formats.</summary>
+        /// <remarks>
+        /// The work lives in <see cref="ReportExporter"/>, which owns format mapping and output-path
+        /// validation. <see cref="_runtime"/> is shared rather than detected again, so the runtime is
+        /// loaded once per process.
+        /// </remarks>
+        public string Export(JsonValue parameters)
+        {
+            using (var exporter = new ReportExporter(_runtime, this, _log))
+            {
+                return exporter.Export(parameters);
+            }
+        }
+
         /// <summary>Reads everything in one pass over one open report.</summary>
         /// <remarks>
         /// One load per request. Loading a report is by far the most expensive part of any operation,
@@ -262,7 +287,14 @@ namespace OpenReportOps.CrystalBridge.Reporting
                             name,
                             SdkReflection.ReadString(field, "ValueType"),
                             location == null ? name : location + "." + name,
-                            string.IsNullOrEmpty(location) ? tableName : location));
+                            // Written as an explicit null-or-empty test rather than
+                            // `string.IsNullOrEmpty(location)`. The semantics are identical, but the .NET
+                            // Framework reference assemblies carry no nullable annotations, so
+                            // `IsNullOrEmpty` gives the compiler no null-state information and the
+                            // non-nullable `table` parameter could not be satisfied. Spelling out
+                            // `location == null ||` is what narrows `location` in the else branch.
+                            // `tableName` is already non-null, so the fallback is unchanged.
+                            location == null || location.Length == 0 ? tableName : location));
                 }
             }
 

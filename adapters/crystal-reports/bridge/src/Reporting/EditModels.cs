@@ -246,20 +246,35 @@ namespace OpenReportOps.CrystalBridge.Reporting
         /// <c>{?Name}</c> for a parameter, and <c>{Name}</c> for a field or running total. A word-boundary
         /// check is used rather than a substring search so <c>{@Total}</c> is not reported as a usage
         /// of <c>{@TotalTax}</c>.
+        ///
+        /// <c>IndexOf</c> is used rather than <c>Contains(string, StringComparison)</c> because the latter
+        /// only exists from .NET Standard 2.1 onwards and this project targets .NET Framework 4.8.
         /// </remarks>
         public static bool ContainsReference(string expression, string assetName)
         {
             foreach (var sigil in new[] { "{@", "{?", "{#" })
             {
-                if (expression.Contains(sigil + assetName + "}", StringComparison.OrdinalIgnoreCase))
+                if (ContainsOrdinalIgnoreCase(expression, sigil + assetName + "}"))
                 {
                     return true;
                 }
             }
 
-            return expression.Contains("{" + assetName + "}", StringComparison.OrdinalIgnoreCase);
+            return ContainsOrdinalIgnoreCase(expression, "{" + assetName + "}");
         }
 
+        /// <summary>
+        /// Case-insensitive ordinal containment, available on .NET Framework 4.8.
+        /// </summary>
+        /// <remarks>
+        /// <c>IndexOf</c> with an explicit comparison is the .NET Framework equivalent of the
+        /// <c>Contains(string, StringComparison)</c> overload. It returns <c>-1</c> when absent, so
+        /// <c>&gt;= 0</c> is the containment test, and the comparison semantics are identical.
+        /// </remarks>
+        private static bool ContainsOrdinalIgnoreCase(string haystack, string needle)
+        {
+            return haystack.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
 
         private static object? FindSubreport(object document, string name)
         {
