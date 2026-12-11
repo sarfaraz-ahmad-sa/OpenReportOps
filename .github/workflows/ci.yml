@@ -94,6 +94,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Build must run before the coverage tests, for the same reason it runs before lint and typecheck
+      # in the verify job: the CLI and MCP server tests spawn `dist/main.js`, which does not exist in a
+      # fresh clone until it is built. Without this step the three process-level test files fail with
+      # `SyntaxError: Unexpected end of JSON input` and exit-code mismatches — 36 failures, none of which
+      # are real defects. `pnpm test:coverage` does not build, so the job has to.
+      - name: Build
+        run: pnpm build
+
       - name: Run tests with coverage
         run: pnpm test:coverage
 
