@@ -10,12 +10,12 @@ function of the normalized `ReportDefinition`: no I/O, no clock, no locale depen
 Builds a namespaced graph (`table:dbo.Orders`, `formula:NetTotal`) of what the report reads and
 how its own parts depend on each other, in one deterministic pass.
 
-* Field bindings become `binds-to` edges to their source table.
-* Formula expressions become `depends-on` edges to referenced formulas and fields, and
-  `binds-to` edges to tables. Database columns are deliberately *not* formula dependencies, so
+- Field bindings become `binds-to` edges to their source table.
+- Formula expressions become `depends-on` edges to referenced formulas and fields, and
+  `binds-to` edges to tables. Database columns are deliberately _not_ formula dependencies, so
   the cycle check cannot report a false positive.
-* Sections, groups, and subreports contribute their own edges, including subreport link fields.
-* A table the report never declared is marked `resolved: false`. That is not an error by
+- Sections, groups, and subreports contribute their own edges, including subreport link fields.
+- A table the report never declared is marked `resolved: false`. That is not an error by
   itself — database tables are unresolved by nature — and schema validation is what decides
   whether it matters.
 
@@ -31,12 +31,12 @@ bound to a section object, referenced by another formula, or used in a selection
 be deleted without knowing about all of those sites.
 
 It also recognises aggregate renderings (`SumOfNetTotal`, `DistinctCountOfX`). That convention is
-a heuristic, and it is applied in the safe direction: it only ever *adds* usage sites, so an
+a heuristic, and it is applied in the safe direction: it only ever _adds_ usage sites, so an
 extra site makes a destructive edit more cautious, never less.
 
 ### Formula analysis — `analyzeFormulas`
 
-Separates what a producer *declared* from what the expression text *shows*. Both directions are
+Separates what a producer _declared_ from what the expression text _shows_. Both directions are
 reported. `undeclared` is the more serious case: tooling that trusts the declaration will miss
 the dependency. Nesting depth is memoized and bounded, so a cyclic formula graph yields depth
 `-1` instead of recursing forever.
@@ -48,7 +48,7 @@ reordering a report in its designer does not produce a wall of false differences
 present on both sides, the changed attribute is named (`text`, `kind`, `geometry`, …) rather than
 dumped as a blob.
 
-Expressions are compared after removing whitespace *outside* braces and string literals, so a
+Expressions are compared after removing whitespace _outside_ braces and string literals, so a
 reformatted expression is not reported as a change while `{dbo.Orders.Customer Name}` and `"a  b"`
 keep their significant spaces.
 

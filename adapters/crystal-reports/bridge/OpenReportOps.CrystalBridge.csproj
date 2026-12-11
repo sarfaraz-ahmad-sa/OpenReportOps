@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- net48 is required: the SAP Crystal Reports runtime for .NET ships as .NET Framework
+         assemblies and cannot be loaded by .NET (Core) host processes. -->
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget Condition="'$(PlatformTarget)' == ''">x64</PlatformTarget>
+    <AssemblyName>openreportops-crystal-bridge</AssemblyName>
+    <RootNamespace>OpenReportOps.CrystalBridge</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+  </ItemGroup>
+
+  <!--
+    The SAP Crystal Reports assemblies are proprietary and are NOT part of this repository.
+    They are referenced from the machine's own installation, so nothing proprietary is ever
+    redistributed. Override the location when your runtime is installed elsewhere:
+
+      dotnet build -c Release -p:CrystalAssembliesDirectory="C:\Program Files (x86)\SAP BusinessObjects\Crystal Reports for .NET Framework 4.0\Common\SAP BusinessObjects Enterprise XI 4.0\win64_x64\dotnet"
+
+    To build without a Crystal installation (for example on a CI machine that only needs to
+    validate that the project compiles), pass -p:CrystalRuntimeAvailable=false. The bridge then
+    builds in "no runtime" mode: it answers the handshake with runtimeAvailable=false and lists
+    no operations, which is exactly the behaviour the engine expects from a machine without a
+    licensed runtime.
+  -->
+  <PropertyGroup>
+    <CrystalRuntimeAvailable Condition="'$(CrystalRuntimeAvailable)' == ''">true</CrystalRuntimeAvailable>
+    <CrystalAssembliesDirectory Condition="'$(CrystalAssembliesDirectory)' == ''"></CrystalAssembliesDirectory>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(CrystalRuntimeAvailable)' == 'true' AND '$(CrystalAssembliesDirectory)' != ''">
+    <Reference Include="CrystalDecisions.CrystalReports.Engine">
+      <HintPath>$(CrystalAssembliesDirectory)\CrystalDecisions.CrystalReports.Engine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="CrystalDecisions.Shared">
+      <HintPath>$(CrystalAssembliesDirectory)\CrystalDecisions.Shared.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="CrystalDecisions.ReportSource">
+      <HintPath>$(CrystalAssembliesDirectory)\CrystalDecisions.ReportSource.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

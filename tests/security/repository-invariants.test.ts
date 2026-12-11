@@ -129,7 +129,7 @@ describe('security: no proprietary vendor components', () => {
 });
 
 describe('security: no code execution of untrusted input', () => {
-  it('never imports eval, new Function, or child_process in the engine', async () => {
+  it('never uses eval or new Function anywhere in the engine or adapters', async () => {
     const scanned = [
       ...(await collectFiles(path.join(REPO_ROOT, 'packages'), ['.ts'])),
       ...(await collectFiles(path.join(REPO_ROOT, 'adapters'), ['.ts'])),
@@ -141,14 +141,57 @@ describe('security: no code execution of untrusted input', () => {
       const relative = path.relative(REPO_ROOT, file);
       if (/\beval\s*\(/.test(contents)) offenders.push(`${relative}: eval()`);
       if (/new\s+Function\s*\(/.test(contents)) offenders.push(`${relative}: new Function()`);
-      if (/from\s+['"]node:child_process['"]/.test(contents)) {
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('never spawns a process from the engine', async () => {
+    const offenders: string[] = [];
+    for (const file of await collectFiles(path.join(REPO_ROOT, 'packages'), ['.ts'])) {
+      if (file.endsWith('.test.ts')) continue;
+      const contents = await readFile(file, 'utf8');
+      const relative = path.relative(REPO_ROOT, file);
+      if (/from\s+['"]node:child_process['"]/.test(contents))
         offenders.push(`${relative}: node:child_process`);
-      }
-      if (/\bexecSync\s*\(|\bspawnSync\s*\(/.test(contents)) {
-        offenders.push(`${relative}: synchronous shell execution`);
+      if (/\bexec\s*\(|\bexecSync\s*\(|\bspawnSync\s*\(/.test(contents)) {
+        offenders.push(`${relative}: shell execution`);
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  it('only spawns a process from the Crystal bridge client, without a shell', async () => {
+    // Spawning is the documented purpose of exactly one file: the Crystal Reports bridge client,
+    // which starts the Windows-side helper. Anywhere else it would be a surprise capability.
+    const offenders: string[] = [];
+    for (const file of [
+      ...(await collectFiles(path.join(REPO_ROOT, 'adapters'), ['.ts'])),
+      ...(await collectFiles(path.join(REPO_ROOT, 'apps'), ['.ts'])),
+    ]) {
+      if (file.endsWith('.test.ts') || file.includes('test-support')) continue;
+      const relative = path.relative(REPO_ROOT, file).split(path.sep).join('/');
+      const contents = await readFile(file, 'utf8');
+      const importsChildProcess = /from\s+['"]node:child_process['"]/.test(contents);
+      if (!importsChildProcess) continue;
+      if (relative !== 'adapters/crystal-reports/src/bridge/client.ts') {
+        offenders.push(`${relative}: unexpected node:child_process import`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('never delegates to a shell and never interpolates report content into a command', async () => {
+    const contents = await readFile(
+      path.join(REPO_ROOT, 'adapters', 'crystal-reports', 'src', 'bridge', 'client.ts'),
+      'utf8',
+    );
+
+    // A shell would interpret any argument that reached it, so `shell: true` and the string-taking
+    // exec variants are forbidden outright.
+    expect(contents).not.toMatch(/shell\s*:\s*true/);
+    expect(contents).not.toMatch(/\bexec\s*\(|\bexecSync\s*\(/);
+    // Arguments come from the constructor's options, not from a report or a request.
+    expect(contents).toMatch(/spawn\(this\.#command,\s*\[\.\.\.this\.#args\]/);
   });
 
   it('keeps analysis a pure function with no file system access', async () => {

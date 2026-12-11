@@ -236,9 +236,15 @@ importers:
 
   adapters/crystal-reports:
     dependencies:
+      '@openreportops/analyzers':
+        specifier: workspace:*
+        version: link:../../packages/analyzers
       '@openreportops/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@openreportops/parsers':
+        specifier: workspace:*
+        version: link:../../packages/parsers
       '@openreportops/shared':
         specifier: workspace:*
         version: link:../../packages/shared

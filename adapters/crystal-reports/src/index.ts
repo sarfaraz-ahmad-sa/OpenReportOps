@@ -1,18 +1,29 @@
 /**
  * Crystal Reports adapter for OpenReportOps.
  *
- * IMPORTANT — read this before relying on this adapter.
+ * Read this before relying on this package.
  *
- * Crystal Reports `.rpt` files are a proprietary, undocumented binary container.
- * OpenReportOps does **not** parse arbitrary `.rpt` files, does not claim to, and
- * does not bundle any SAP SDK component.
+ * Crystal Reports `.rpt` files are a proprietary, undocumented binary container. OpenReportOps does
+ * **not** parse raw `.rpt` binaries, does not reverse-engineer the format, and does not bundle,
+ * wrap, or redistribute any SAP SDK component.
  *
- * The supported path, implemented in Phase 6, is to consume *exports* produced by
- * a licensed Crystal Reports environment, for which the structure is verified by
- * integration tests. Adapter capability flags below describe that verified scope
- * only; anything outside it must be reported to users as unsupported.
+ * Support works by talking to a small C# bridge process over stdio. The bridge runs on Windows,
+ * where the licensed SAP Crystal Reports runtime can be loaded, and it reports every operation it
+ * offers through a handshake. The engine derives all capability claims from that handshake, so
+ * nothing is advertised that the installed bridge will not do.
  *
- * See `docs/crystal-reports.md` for the supported versions, export procedure, and
- * the full list of documented limitations.
+ * Verification status: the TypeScript side, the protocol, the capability model, and the safe-edit
+ * layer are implemented and covered by tests. The C# bridge targets the documented SDK surface but
+ * has **not** been executed against a licensed runtime in this repository, so every Crystal feature
+ * is reported as `unverified`. See `docs/crystal-reports.md`.
  */
+export * from './bridge-to-definition.js';
+export * from './bridge/client.js';
+export * from './bridge/errors.js';
+export * from './bridge/protocol.js';
 export * from './capabilities.js';
+export * from './crystal-service.js';
+export * from './operations/results.js';
+export * from './operations/schemas.js';
+export * from './rpt-adapter.js';
+export * from './safe-edit.js';
