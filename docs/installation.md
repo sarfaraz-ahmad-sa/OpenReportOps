@@ -20,8 +20,8 @@ the install immediately instead of producing confusing downstream errors.
 ## 2. Install from source
 
 ```bash
-git clone https://github.com/openreportops/openreportops.git
-cd openreportops
+git clone https://github.com/SarfarazAhmad/OpenReportOps.git
+cd OpenReportOps
 pnpm install
 pnpm build
 ```

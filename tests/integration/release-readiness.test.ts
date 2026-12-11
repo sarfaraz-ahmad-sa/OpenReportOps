@@ -187,6 +187,24 @@ describe('publishable manifests', () => {
 });
 
 describe('repository URLs', () => {
+  it('uses the case-exact namespace in every URL', () => {
+    // A GitHub owner and repository name are case-insensitive in a browser but case-sensitive in the API
+    // and in a clone URL, so `sarfarazahmad/openreportops` would work in a link and fail in a script.
+    const url = readJson<Manifest>('package.json').repository?.url?.replace(/\.git$/, '') ?? '';
+    expect(url).toMatch(/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/);
+
+    const offenders: string[] = [];
+    for (const { dir, manifest } of workspaceMembers()) {
+      for (const candidate of [manifest.repository?.url, manifest.homepage, manifest.bugs?.url]) {
+        if (candidate === undefined) continue;
+        // The lowercased form must not appear anywhere: it would mean a stale or hand-typed URL.
+        if (candidate.includes('openreportops/openreportops'))
+          offenders.push(`${dir}: ${candidate}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it('uses one URL everywhere, as a single source of truth', () => {
     // A published package's repository field cannot be changed after publishing, so a wrong or inconsistent
     // URL is permanent. This asserts there is exactly one, and it is recorded in one place.
@@ -202,6 +220,41 @@ describe('repository URLs', () => {
     // And the same URL appears in the root manifest, so a reader has one place to check.
     const rootUrl = readJson<Manifest>('package.json').repository?.url?.replace(/\.git$/, '');
     expect([...urls][0]).toBe(rootUrl);
+  });
+
+  it('follows every clone with the directory name the clone actually creates', () => {
+    // `git clone <url>` names the directory after the repository, not after the owner. The old
+    // `cd openreportops` worked by accident on macOS and Windows because those filesystems are
+    // case-insensitive, and failed on Linux — which is where CI runs. The bug was invisible locally, so
+    // the check is mechanical: parse the clone URL and require the matching `cd`.
+    // ESM imports only: the project forbids `require` in a module, and this file is already using the
+    // node:fs bindings imported at the top.
+    const files: string[] = [];
+    const walk = (directory: string): void => {
+      for (const entry of readdirSync(path.join(REPO_ROOT, directory))) {
+        if (['node_modules', 'dist', '.git', 'coverage', '.artifacts'].includes(entry)) continue;
+        const relative = path.join(directory, entry);
+        if (statSync(path.join(REPO_ROOT, relative)).isDirectory()) walk(relative);
+        else if (entry.endsWith('.md')) files.push(relative);
+      }
+    };
+    walk('.');
+
+    const offenders: string[] = [];
+    for (const file of files) {
+      const contents = read(file);
+      for (const match of contents.matchAll(
+        /git clone [^\s]*\/([A-Za-z0-9_.-]+?)(?:\.git)?\ncd ([^\s]+)/g,
+      )) {
+        const repo = match[1];
+        const target = match[2];
+        if (repo === undefined || target === undefined) continue;
+        // The cloned directory is the repository name with the `.git` suffix removed, verbatim.
+        if (target !== repo) offenders.push(`${file}: clones ${repo} then cd ${target}`);
+      }
+      // A clone with no following `cd` is fine; a clone followed by a wrong `cd` is not.
+    }
+    expect(offenders).toEqual([]);
   });
 
   it('documents repository-wide URLs consistently with the manifests', () => {
