@@ -151,6 +151,25 @@ describe('security: no code execution of untrusted input', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('keeps analysis a pure function with no file system access', async () => {
+    // Analysis must not read files: it operates on an already-parsed model, which is what
+    // makes it safe to run in a loop, cheap to test, and deterministic.
+    const offenders: string[] = [];
+    for (const file of await collectFiles(path.join(REPO_ROOT, 'packages', 'analyzers'), ['.ts'])) {
+      if (file.endsWith('.test.ts')) continue;
+      const contents = await readFile(file, 'utf8');
+      const relative = path.relative(REPO_ROOT, file);
+      for (const pattern of [
+        /from\s+['"]node:fs/,
+        /from\s+['"]node:fs\/promises['"]/,
+        /from\s+['"]fs['"]/,
+      ]) {
+        if (pattern.test(contents)) offenders.push(`${relative}: ${pattern.source}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it('performs no outbound network call in the engine', async () => {
     const scanned = [
       ...(await collectFiles(path.join(REPO_ROOT, 'packages'), ['.ts'])),
