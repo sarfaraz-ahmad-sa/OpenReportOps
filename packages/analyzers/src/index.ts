@@ -1,8 +1,13 @@
 /**
- * Analysis contracts for OpenReportOps.
+ * Analysis for OpenReportOps.
  *
- * Dependency mapping, formula analysis, and report comparison are implemented in
- * Phase 2 against these types. Phase 0 fixes the output shape so that the CLI and
- * the MCP server can be built against a stable contract.
+ * Everything here is a pure function of the normalized model: no I/O, no clock, no locale
+ * dependence. The same input always produces the same output, which is what lets callers diff
+ * two analysis runs and expect an empty result.
  */
+export * from './analyze.js';
+export * from './compare.js';
+export * from './dependency-graph.js';
+export * from './ordering.js';
 export * from './types.js';
+export * from './usage.js';
