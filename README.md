@@ -7,7 +7,7 @@ database objects they depend on, and the formulas inside them. It turns a report
 machine-readable knowledge you can validate, diff, document, and hand to an AI assistant through the Model
 Context Protocol.
 
-[![CI](https://github.com/SarfarazAhmad/OpenReportOps/actions/workflows/ci.yml/badge.svg)](https://github.com/SarfarazAhmad/OpenReportOps/actions/workflows/ci.yml)
+[![CI](https://github.com/sarfaraz-ahmad-sa/OpenReportOps/actions/workflows/ci.yml/badge.svg)](https://github.com/sarfaraz-ahmad-sa/OpenReportOps/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](.nvmrc)
 [![MCP](https://img.shields.io/badge/MCP-server-blue)](https://modelcontextprotocol.io)
@@ -75,7 +75,7 @@ npm install -g @openreportops/cli
 Or from source, which is currently the only way until v0.1.0 is published:
 
 ```bash
-git clone https://github.com/SarfarazAhmad/OpenReportOps.git
+git clone https://github.com/sarfaraz-ahmad-sa/OpenReportOps.git
 cd OpenReportOps
 pnpm install
 pnpm build

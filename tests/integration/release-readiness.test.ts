@@ -187,6 +187,43 @@ describe('publishable manifests', () => {
 });
 
 describe('repository URLs', () => {
+  it('uses one canonical GitHub namespace, and never a superseded one', () => {
+    // The owner name is case-sensitive in the API and in a clone URL even though a browser link is
+    // case-insensitive, and it has already been corrected once. Both the previous placeholder and the
+    // previous username are rejected, so neither can be reintroduced by a paste.
+    const canonical = 'sarfaraz-ahmad-sa';
+    const superseded = ['openreportops/openreportops', 'SarfarazAhmad', 'sarfarazahmad'];
+
+    const offenders: string[] = [];
+    const scan = (file: string): void => {
+      const contents = read(file);
+      for (const stale of superseded) {
+        if (contents.includes(stale)) offenders.push(`${file}: contains ${stale}`);
+      }
+    };
+
+    // The manifests, the documentation, and the workflow files a user reads or that GitHub parses.
+    for (const target of [
+      'package.json',
+      'README.md',
+      'CONTRIBUTING.md',
+      '.github/CODEOWNERS',
+      '.github/ISSUE_TEMPLATE/config.yml',
+      '.github/workflows/ci.yml',
+    ]) {
+      scan(target);
+    }
+    for (const { dir, manifest } of workspaceMembers()) {
+      if (manifest.repository?.url !== undefined && !manifest.repository.url.includes(canonical)) {
+        offenders.push(`${dir}: repository url is not canonical`);
+      }
+    }
+
+    // The test file itself legitimately names the superseded values in order to reject them, so it is
+    // excluded rather than special-cased inline.
+    expect(offenders.filter((entry) => !entry.startsWith('tests/'))).toEqual([]);
+  });
+
   it('uses the case-exact namespace in every URL', () => {
     // A GitHub owner and repository name are case-insensitive in a browser but case-sensitive in the API
     // and in a clone URL, so `sarfarazahmad/openreportops` would work in a link and fail in a script.

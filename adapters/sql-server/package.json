@@ -22,14 +22,14 @@
       "import": "./dist/index.js"
     }
   },
-  "homepage": "https://github.com/SarfarazAhmad/OpenReportOps#readme",
+  "homepage": "https://github.com/sarfaraz-ahmad-sa/OpenReportOps#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/SarfarazAhmad/OpenReportOps.git",
+    "url": "https://github.com/sarfaraz-ahmad-sa/OpenReportOps.git",
     "directory": "adapters/sql-server"
   },
   "bugs": {
-    "url": "https://github.com/SarfarazAhmad/OpenReportOps/issues"
+    "url": "https://github.com/sarfaraz-ahmad-sa/OpenReportOps/issues"
   },
   "publishConfig": {
     "access": "public",
