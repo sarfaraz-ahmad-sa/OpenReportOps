@@ -1,0 +1,164 @@
+import { readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
+
+/** Directories that hold generated output or vendored code, never hand-written source. */
+const GENERATED_DIRECTORIES = new Set(['node_modules', 'dist', 'coverage', '.artifacts']);
+
+async function collectFiles(directory: string, extensions: readonly string[]): Promise<string[]> {
+  const found: string[] = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (GENERATED_DIRECTORIES.has(entry.name) || entry.name.startsWith('.')) continue;
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      found.push(...(await collectFiles(full, extensions)));
+    } else if (
+      entry.name !== 'pnpm-lock.yaml' &&
+      extensions.some((extension) => entry.name.endsWith(extension))
+    ) {
+      found.push(full);
+    }
+  }
+  return found;
+}
+
+/**
+ * Security regression suite: no credentials, no proprietary components, no shell execution.
+ *
+ * These are repository-level invariants. They are intentionally blunt so they stay cheap
+ * and obviously correct: this project's promise is that a report is never uploaded, that
+ * credentials never reach output, and that no vendor SDK is bundled.
+ */
+describe('security: no secrets committed', () => {
+  it('contains no committed .env file', async () => {
+    const entries = await readdir(REPO_ROOT);
+    expect(entries.filter((name) => name === '.env' || name.startsWith('.env.'))).toEqual([]);
+  });
+
+  it('has no hardcoded credential assignment in source', async () => {
+    const files = await collectFiles(REPO_ROOT, ['.ts', '.js', '.json', '.yaml', '.yml']);
+    const suspicious =
+      /(?:password|passwd|pwd|apikey|api_key|secret|token)\s*[:=]\s*['"][^'"\s]{8,}['"]/gi;
+
+    const offenders: string[] = [];
+    for (const file of files) {
+      const relative = path.relative(REPO_ROOT, file);
+      // Fixtures exist precisely to prove redaction works, so they legitimately
+      // contain credential-shaped strings.
+      if (relative.includes('credentials-sample')) continue;
+      const contents = await readFile(file, 'utf8');
+      for (const match of contents.matchAll(suspicious)) {
+        offenders.push(`${relative}: ${match[0].slice(0, 40)}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('uses only obviously-fake values in credential-shaped fixtures', async () => {
+    const fixture = await readFile(
+      path.join(REPO_ROOT, 'examples', 'report-definitions', 'credentials-sample.json'),
+      'utf8',
+    );
+    expect(fixture).toContain('NOT_A_REAL_PASSWORD');
+    // A real hostname would appear as a routable domain; example.invalid is reserved
+    // by RFC 2606 and can never resolve.
+    expect(fixture).not.toMatch(/Server=[^;]*\.(com|net|org|io|local)\b/i);
+  });
+});
+
+describe('security: no proprietary vendor components', () => {
+  it('declares no SAP or Crystal Reports SDK dependency', async () => {
+    const manifestPaths = [
+      'package.json',
+      ...(await readdir(path.join(REPO_ROOT, 'packages'))).map((name) =>
+        path.join('packages', name, 'package.json'),
+      ),
+      ...(await readdir(path.join(REPO_ROOT, 'adapters'))).map((name) =>
+        path.join('adapters', name, 'package.json'),
+      ),
+      ...(await readdir(path.join(REPO_ROOT, 'apps'))).map((name) =>
+        path.join('apps', name, 'package.json'),
+      ),
+    ];
+
+    const forbidden = [
+      /\bsap\b/i,
+      /crystal-?reports-?sdk/i,
+      /\.crystalreports\./i,
+      /businessobjects/i,
+    ];
+    const offenders: string[] = [];
+
+    for (const manifestPath of manifestPaths) {
+      const manifest = JSON.parse(await readFile(path.join(REPO_ROOT, manifestPath), 'utf8')) as {
+        dependencies?: Record<string, string>;
+        devDependencies?: Record<string, string>;
+        optionalDependencies?: Record<string, string>;
+      };
+      const names = Object.keys({
+        ...manifest.dependencies,
+        ...manifest.devDependencies,
+        ...manifest.optionalDependencies,
+      });
+      for (const name of names) {
+        if (forbidden.some((pattern) => pattern.test(name))) {
+          offenders.push(`${manifestPath}: ${name}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('does not commit any raw .rpt report file', async () => {
+    const files = await collectFiles(REPO_ROOT, ['.rpt']);
+    expect(files).toEqual([]);
+  });
+});
+
+describe('security: no code execution of untrusted input', () => {
+  it('never imports eval, new Function, or child_process in the engine', async () => {
+    const scanned = [
+      ...(await collectFiles(path.join(REPO_ROOT, 'packages'), ['.ts'])),
+      ...(await collectFiles(path.join(REPO_ROOT, 'adapters'), ['.ts'])),
+    ].filter((file) => !file.endsWith('.test.ts'));
+
+    const offenders: string[] = [];
+    for (const file of scanned) {
+      const contents = await readFile(file, 'utf8');
+      const relative = path.relative(REPO_ROOT, file);
+      if (/\beval\s*\(/.test(contents)) offenders.push(`${relative}: eval()`);
+      if (/new\s+Function\s*\(/.test(contents)) offenders.push(`${relative}: new Function()`);
+      if (/from\s+['"]node:child_process['"]/.test(contents)) {
+        offenders.push(`${relative}: node:child_process`);
+      }
+      if (/\bexecSync\s*\(|\bspawnSync\s*\(/.test(contents)) {
+        offenders.push(`${relative}: synchronous shell execution`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('performs no outbound network call in the engine', async () => {
+    const scanned = [
+      ...(await collectFiles(path.join(REPO_ROOT, 'packages'), ['.ts'])),
+      ...(await collectFiles(path.join(REPO_ROOT, 'adapters'), ['.ts'])),
+    ].filter((file) => !file.endsWith('.test.ts'));
+
+    const offenders: string[] = [];
+    for (const file of scanned) {
+      const contents = await readFile(file, 'utf8');
+      const relative = path.relative(REPO_ROOT, file);
+      for (const pattern of [
+        /from\s+['"]node:http['"]/,
+        /from\s+['"]node:https['"]/,
+        /\bfetch\s*\(/,
+      ]) {
+        if (pattern.test(contents)) offenders.push(`${relative}: ${pattern.source}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

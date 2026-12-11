@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Test output
+coverage/
+.artifacts/
+*.junit.xml
+
+# Environment and local configuration (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*~
+
+# Local report fixtures are never committed: they can contain customer data.
+tests/fixtures/local/
+examples/report-definitions/local/

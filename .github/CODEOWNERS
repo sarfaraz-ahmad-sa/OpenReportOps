@@ -1,0 +1,19 @@
+# Default owners for everything in the repository.
+# Reviewers are requested automatically until more specific rules below match.
+*                       @openreportops/maintainers
+
+# The domain model and adapter contracts are the project's public surface.
+/packages/core/         @openreportops/maintainers
+/adapters/              @openreportops/maintainers
+
+# Security-sensitive policy lives here and changes require extra scrutiny.
+/packages/shared/src/paths.ts  @openreportops/maintainers
+/SECURITY.md            @openreportops/maintainers
+/docs/security.md       @openreportops/maintainers
+
+# Cross-cutting boundaries.
+/.github/               @openreportops/maintainers
+/package.json           @openreportops/maintainers
+/tsconfig.base.json     @openreportops/maintainers
+/vitest.config.ts       @openreportops/maintainers
+/eslint.config.js       @openreportops/maintainers

@@ -1,0 +1,36 @@
+{
+  "name": "@openreportops/adapter-crystal-reports",
+  "version": "0.1.0",
+  "description": "Crystal Reports adapter for OpenReportOps, limited to verified export formats.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@openreportops/core": "workspace:*",
+    "@openreportops/shared": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "rimraf": "6.1.4"
+  }
+}

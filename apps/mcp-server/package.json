@@ -1,0 +1,42 @@
+{
+  "name": "@openreportops/mcp-server",
+  "version": "0.1.0",
+  "description": "Model Context Protocol server exposing OpenReportOps capabilities to AI assistants.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@openreportops/core": "workspace:*",
+    "@openreportops/parsers": "workspace:*",
+    "@openreportops/analyzers": "workspace:*",
+    "@openreportops/validators": "workspace:*",
+    "@openreportops/migration": "workspace:*",
+    "@openreportops/shared": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "private": true,
+  "devDependencies": {
+    "rimraf": "6.1.4"
+  }
+}

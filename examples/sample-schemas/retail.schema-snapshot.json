@@ -1,0 +1,115 @@
+{
+  "kind": "openreportops.schema-snapshot",
+  "version": 1,
+  "source": "sql-server",
+  "database": "Retail",
+  "capturedAt": "2026-01-01T00:00:00.000Z",
+  "tables": [
+    {
+      "container": "dbo",
+      "name": "Orders",
+      "kind": "table",
+      "columns": [
+        {
+          "name": "OrderId",
+          "dataType": "int",
+          "isNullable": false,
+          "isPrimaryKey": true
+        },
+        {
+          "name": "OrderDate",
+          "dataType": "datetime2",
+          "isNullable": false,
+          "isPrimaryKey": false
+        },
+        {
+          "name": "CustomerId",
+          "dataType": "int",
+          "isNullable": false,
+          "isPrimaryKey": false
+        }
+      ]
+    },
+    {
+      "container": "dbo",
+      "name": "Customers",
+      "kind": "table",
+      "columns": [
+        {
+          "name": "CustomerId",
+          "dataType": "int",
+          "isNullable": false,
+          "isPrimaryKey": true
+        },
+        {
+          "name": "CustomerName",
+          "dataType": "nvarchar(200)",
+          "isNullable": false,
+          "isPrimaryKey": false
+        },
+        {
+          "name": "Region",
+          "dataType": "nvarchar(50)",
+          "isNullable": true,
+          "isPrimaryKey": false
+        },
+        {
+          "name": "AddressLine1",
+          "dataType": "nvarchar(200)",
+          "isNullable": true,
+          "isPrimaryKey": false
+        },
+        {
+          "name": "City",
+          "dataType": "nvarchar(100)",
+          "isNullable": true,
+          "isPrimaryKey": false
+        }
+      ]
+    },
+    {
+      "container": "dbo",
+      "name": "OrderLines",
+      "kind": "table",
+      "columns": [
+        {
+          "name": "OrderId",
+          "dataType": "int",
+          "isNullable": false,
+          "isPrimaryKey": true
+        },
+        {
+          "name": "LineNumber",
+          "dataType": "int",
+          "isNullable": false,
+          "isPrimaryKey": true
+        },
+        {
+          "name": "Quantity",
+          "dataType": "int",
+          "isNullable": false,
+          "isPrimaryKey": false
+        },
+        {
+          "name": "UnitPrice",
+          "dataType": "decimal(18,2)",
+          "isNullable": false,
+          "isPrimaryKey": false
+        }
+      ]
+    },
+    {
+      "container": "dbo",
+      "name": "vActiveCustomers",
+      "kind": "view",
+      "columns": [
+        {
+          "name": "CustomerId",
+          "dataType": "int",
+          "isNullable": false,
+          "isPrimaryKey": false
+        }
+      ]
+    }
+  ]
+}

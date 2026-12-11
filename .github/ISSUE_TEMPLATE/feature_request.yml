@@ -1,0 +1,99 @@
+name: Feature request
+description: Propose a capability or a design change.
+title: '[Feature]: '
+labels: ['enhancement', 'needs triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For anything larger than a small improvement, please open this issue **before** writing
+        code, so the design can be agreed first. Proposals must respect the project's
+        correctness contract in CONTRIBUTING.md: no unverified capabilities, no unfounded
+        compatibility claims, no executing code extracted from a report.
+
+        If your proposal touches Crystal Reports, read docs/crystal-reports.md first.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I have searched existing issues and the roadmap for this proposal.
+          required: true
+        - label: This is not a security vulnerability (those are reported privately).
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the reporting workflow problem, not the implementation you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should OpenReportOps do? Include example commands, inputs, or output where useful.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Which roadmap phase does this belong to?
+      options:
+        - Phase 1 — Core engine
+        - Phase 2 — Analysis
+        - Phase 3 — MCP server
+        - Phase 4 — CLI
+        - Phase 5 — Validation
+        - Phase 6 — Crystal Reports integration
+        - Phase 7 — Release
+        - New phase or cross-cutting
+        - Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Reporting platform involved
+      multiple: true
+      options:
+        - Crystal Reports
+        - SQL Server Reporting Services
+        - Hand-written SQL reports
+        - JasperReports
+        - Power BI
+        - Other
+        - Not platform-specific
+    validations:
+      required: false
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: Example input or output
+      description: |
+        Synthetic examples only. Do not paste real report files, connection strings, or
+        customer data.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to work on this and open a pull request.
+          required: false
