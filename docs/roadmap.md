@@ -72,12 +72,12 @@ oversized inputs produce typed failures, not crashes.
 
 ## Documentation — **complete**
 
-* [x] README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CHANGELOG, LICENSE, THIRD-PARTY-NOTICES.
-* [x] architecture, installation, security, crystal-reports, database-adapters, examples, troubleshooting,
+- [x] README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CHANGELOG, LICENSE, THIRD-PARTY-NOTICES.
+- [x] architecture, installation, security, crystal-reports, database-adapters, examples, troubleshooting,
       roadmap, report-definition-format.
-* [x] claude-code, claude-desktop, copilot, cursor client guides.
-* [x] cli-reference and mcp-tools generated from the binary and the server.
-* [x] Documentation-claim tests, so a claim cannot drift from the code.
+- [x] claude-code, claude-desktop, copilot, cursor client guides.
+- [x] cli-reference and mcp-tools generated from the binary and the server.
+- [x] Documentation-claim tests, so a claim cannot drift from the code.
 
 ## Phase 7 — Release
 

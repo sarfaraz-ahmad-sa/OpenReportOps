@@ -3,9 +3,13 @@
   "version": "0.1.0",
   "description": "Shared primitives for OpenReportOps: branded identifiers, result types, safe path handling, and structured logging.",
   "keywords": [
-    "openreportops",
+    "crystal-reports",
+    "mcp",
+    "migration",
+    "report-analysis",
     "reporting",
-    "typescript"
+    "sql",
+    "utilities"
   ],
   "license": "MIT",
   "type": "module",
@@ -16,6 +20,19 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "homepage": "https://github.com/openreportops/openreportops#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openreportops/openreportops.git",
+    "directory": "packages/shared"
+  },
+  "bugs": {
+    "url": "https://github.com/openreportops/openreportops/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "files": [
     "dist",

@@ -2,6 +2,16 @@
   "name": "@openreportops/adapter-sql-server",
   "version": "0.1.0",
   "description": "Read-only Microsoft SQL Server schema adapter for OpenReportOps.",
+  "keywords": [
+    "crystal-reports",
+    "mcp",
+    "migration",
+    "read-only",
+    "report-analysis",
+    "reporting",
+    "sql",
+    "sql-server"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -11,6 +21,19 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "homepage": "https://github.com/openreportops/openreportops#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openreportops/openreportops.git",
+    "directory": "adapters/sql-server"
+  },
+  "bugs": {
+    "url": "https://github.com/openreportops/openreportops/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "files": [
     "dist",

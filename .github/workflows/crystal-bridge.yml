@@ -1,0 +1,127 @@
+name: Crystal bridge (Windows)
+
+# The SAP Crystal Reports runtime is Windows-only and proprietary, so this job is the only place the C#
+# bridge can be compiled. A Linux runner cannot even reference the assemblies.
+#
+# What this job does and does not prove is important, because the project's honesty about Crystal support
+# depends on the distinction:
+#
+#   - It DOES prove the bridge compiles against the documented SDK surface, and that the project builds on
+#     a machine without a licensed runtime.
+#   - It does NOT prove that any operation works against a real report. That needs a licensed runtime and a
+#     legally obtained .rpt, which GitHub-hosted runners do not have.
+#
+# It therefore runs in "no runtime" mode by default, which is a genuine configuration: the bridge starts,
+# reports runtimeAvailable=false, and lists no operations. The engine turns that into installation guidance
+# rather than a failure. A self-hosted runner with a licensed installation can set
+# OPENREPORTOPS_CRYSTAL_VERIFY=1 to run the runtime probe as well.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'adapters/crystal-reports/bridge/**'
+      - 'adapters/crystal-reports/src/bridge/**'
+      - '.github/workflows/crystal-bridge.yml'
+  pull_request:
+    paths:
+      - 'adapters/crystal-reports/bridge/**'
+      - 'adapters/crystal-reports/src/bridge/**'
+      - '.github/workflows/crystal-bridge.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-bridge:
+    name: Build the bridge without a licensed runtime
+    # `windows-latest` rather than a Linux runner: the target framework is net48, which needs the Windows
+    # .NET Framework toolchain.
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          # The SDK builds net48; the runtime it targets is the Windows .NET Framework.
+          dotnet-version: '8.0.x'
+
+      - name: Build the bridge in no-runtime mode
+        # `CrystalRuntimeAvailable=false` is the honest CI configuration: no proprietary assembly is
+        # referenced, so nothing proprietary is needed to verify the project compiles.
+        run: |
+          dotnet build adapters/crystal-reports/bridge/OpenReportOps.CrystalBridge.csproj `
+            -c Release `
+            -p:CrystalRuntimeAvailable=false `
+            --nologo
+
+      - name: Confirm the project has no compile-time reference to a proprietary assembly
+        shell: pwsh
+        run: |
+          # The bridge must load the SAP runtime reflectively. A direct reference would make the repository
+          # impossible to build without a licensed installation and would mean shipping a dependency on
+          # proprietary code.
+          $project = Get-Content adapters/crystal-reports/bridge/OpenReportOps.CrystalBridge.csproj -Raw
+          if ($project -match 'CrystalDecisions[^"]*\.dll</Reference>\s*$') {
+            Write-Error "The project references a Crystal assembly unconditionally."
+            exit 1
+          }
+          if ($project -notmatch 'CrystalRuntimeAvailable') {
+            Write-Error "The project must support building without a runtime."
+            exit 1
+          }
+          Write-Output "No unconditional proprietary reference."
+
+      - name: Report what this job did not verify
+        shell: pwsh
+        run: |
+          Write-Output "This job compiled the bridge without a licensed runtime."
+          Write-Output "It did not execute any Crystal operation against a real report."
+          Write-Output "Every Crystal feature therefore remains marked 'unverified'."
+
+  runtime-probe:
+    name: Probe a licensed runtime (opt-in)
+    # Only runs when a self-hosted runner with a licensed installation is available. Skipped on
+    # GitHub-hosted runners, and the skip is visible rather than silent.
+    if: ${{ vars.OPENREPORTOPS_CRYSTAL_VERIFY == '1' }}
+    runs-on: [self-hosted, windows, crystal]
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build the bridge against the installed runtime
+        # `CrystalAssembliesDirectory` must point at the machine's own SAP installation. Override it with a
+        # repository variable rather than hardcoding a path: the runtime is proprietary and cannot be
+        # vendored into this repository.
+        run: |
+          dotnet build adapters/crystal-reports/bridge/OpenReportOps.CrystalBridge.csproj `
+            -c Release `
+            -p:CrystalRuntimeAvailable=true `
+            -p:CrystalAssembliesDirectory="${{ vars.CRYSTAL_ASSEMBLIES_DIRECTORY }}" `
+            --nologo
+
+      - name: Probe runtime availability
+        shell: pwsh
+        run: |
+          # `--probe` reports on stderr and exits non-zero when no runtime is present, which makes this a
+          # real assertion rather than a log line.
+          $exe = Get-ChildItem -Recurse -Filter 'openreportops-crystal-bridge.exe' | Select-Object -First 1
+          if (-not $exe) { Write-Error "The bridge did not build."; exit 1 }
+          & $exe.FullName --probe
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "The bridge reported that no Crystal runtime is available on this runner."
+            exit 1
+          }
+          Write-Output "A licensed Crystal Reports runtime was detected and loaded."

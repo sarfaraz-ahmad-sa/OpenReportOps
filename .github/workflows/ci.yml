@@ -57,6 +57,8 @@ jobs:
         run: pnpm build
 
       - name: Test
+        # This includes the documentation-claim tests, which assert that the tool list, the command list,
+        # the exit codes, and the stated guarantee count all match the code.
         run: pnpm test
 
   coverage:
