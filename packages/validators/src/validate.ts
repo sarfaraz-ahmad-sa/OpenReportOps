@@ -1,4 +1,9 @@
-import type { ReportDefinition, SchemaSnapshot, SchemaTable } from '@openreportops/core';
+import {
+  isAggregateRendering,
+  type ReportDefinition,
+  type SchemaSnapshot,
+  type SchemaTable,
+} from '@openreportops/core';
 import { diagnostic, type Diagnostic } from '@openreportops/shared';
 
 import type { ValidationResult, ValidationScope } from './types.js';
@@ -191,11 +196,6 @@ export function checkStructuralIntegrity(definition: ReportDefinition): readonly
   }
 
   return diagnostics;
-}
-
-/** Recognises the aggregate rendering convention, e.g. `SumOfNetTotal`. */
-function isAggregateRendering(name: string): boolean {
-  return /^(DistinctCountOf|AverageOf|MaximumOf|MinimumOf|CountOf|SumOf).+/.test(name);
 }
 
 interface ReferenceCheck {

@@ -59,6 +59,42 @@ export interface LoadedReport {
   readonly diagnostics: readonly Diagnostic[];
 }
 
+/**
+ * A stable, `ERR_`-prefixed code for a failure kind.
+ *
+ * Defined here so the CLI and the MCP server cannot disagree: they previously derived their own codes
+ * from the same failure and produced `NOT-FOUND` and `ERR_NOT_FOUND` respectively. A shared vocabulary is
+ * what makes a code searchable across both interfaces and safe to document.
+ */
+export const FAILURE_CODES: Readonly<Record<EngineFailure['kind'], string>> = Object.freeze({
+  'unsafe-path': 'ERR_PATH_REJECTED',
+  'not-found': 'ERR_NOT_FOUND',
+  'unsupported-format': 'ERR_UNSUPPORTED_FORMAT',
+  'ambiguous-format': 'ERR_AMBIGUOUS_FORMAT',
+  'too-large': 'ERR_FILE_TOO_LARGE',
+  'invalid-content': 'ERR_INVALID_CONTENT',
+  'limit-exceeded': 'ERR_LIMIT_EXCEEDED',
+});
+
+/** The stable code for a failure. */
+export function failureCode(failure: EngineFailure): string {
+  return FAILURE_CODES[failure.kind];
+}
+
+/** A remediation hint for a failure, when there is something useful to say. */
+export function failureHint(failure: EngineFailure): string | undefined {
+  switch (failure.kind) {
+    case 'unsafe-path':
+      return 'Paths must be inside the analysis root.';
+    case 'limit-exceeded':
+      return 'Raise the limit with --max-files or --max-depth if the walk needs to go further.';
+    case 'too-large':
+      return 'Raise the limit with --max-file-size if the report is genuinely this large.';
+    default:
+      return undefined;
+  }
+}
+
 /** The adapter set used when a caller supplies none. */
 export function defaultAdapters(): readonly ReportAdapter[] {
   return [new JsonReportDefinitionAdapter()];

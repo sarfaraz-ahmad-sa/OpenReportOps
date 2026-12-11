@@ -38,14 +38,14 @@ See [docs/claude-code.md](../../docs/claude-code.md), [docs/claude-desktop.md](.
 
 Twenty read-only tools across five groups:
 
-| Group | Tools |
-| --- | --- |
-| Discovery | `report_list`, `report_inventory` |
-| Inspection | `report_inspect`, `report_get_metadata`, `report_get_fields`, `report_get_formulas`, `report_get_parameters`, `report_get_tables`, `report_get_sections`, `report_get_objects`, `report_get_dependencies` |
-| Validation | `report_validate`, `report_verify_database`, `report_check_dependencies` |
-| Comparison | `report_compare`, `report_diff` |
-| Documentation | `report_document`, `report_export_analysis` |
-| Migration | `report_migration_assess`, `report_migration_document` |
+| Group         | Tools                                                                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Discovery     | `report_list`, `report_inventory`                                                                                                                                                                         |
+| Inspection    | `report_inspect`, `report_get_metadata`, `report_get_fields`, `report_get_formulas`, `report_get_parameters`, `report_get_tables`, `report_get_sections`, `report_get_objects`, `report_get_dependencies` |
+| Validation    | `report_validate`, `report_verify_database`, `report_check_dependencies`                                                                                                                                  |
+| Comparison    | `report_compare`, `report_diff`                                                                                                                                                                           |
+| Documentation | `report_document`, `report_export_analysis`                                                                                                                                                               |
+| Migration     | `report_migration_assess`, `report_migration_document`                                                                                                                                                    |
 
 ## Resources and prompts
 
@@ -62,7 +62,7 @@ was actually read, so an answer cannot claim more than the analysis supports.
 - **No HTTP transport.** Streamable HTTP would need an authentication and authorisation model this
   project has not implemented. Shipping it without one would widen the attack surface for no benefit, so
   stdio is the only transport and a test asserts no HTTP listener exists.
-- **No stack traces.** A failure is a code and a sentence. A report with problems is a *successful* call;
+- **No stack traces.** A failure is a code and a sentence. A report with problems is a _successful_ call;
   only a tool that could not run is marked as an error.
 - **No overstated answers.** Every result that summarises an area carries its coverage flag, so an empty
   list is never confused with "the report has none", and a validation result states which checks ran.

@@ -312,12 +312,24 @@ importers:
 
   apps/cli:
     dependencies:
+      '@openreportops/adapter-mysql':
+        specifier: workspace:*
+        version: link:../../adapters/mysql
+      '@openreportops/adapter-postgresql':
+        specifier: workspace:*
+        version: link:../../adapters/postgresql
+      '@openreportops/adapter-sql-server':
+        specifier: workspace:*
+        version: link:../../adapters/sql-server
       '@openreportops/analyzers':
         specifier: workspace:*
         version: link:../../packages/analyzers
       '@openreportops/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@openreportops/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       '@openreportops/migration':
         specifier: workspace:*
         version: link:../../packages/migration
