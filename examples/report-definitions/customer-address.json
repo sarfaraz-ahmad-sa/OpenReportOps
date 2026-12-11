@@ -1,0 +1,56 @@
+{
+  "format": "openreportops.report-definition",
+  "formatVersion": "1.0",
+  "report": {
+    "name": "Customer Address",
+    "dataSources": [
+      {
+        "kind": "sql-server",
+        "database": "Retail"
+      }
+    ]
+  },
+  "parameters": [
+    {
+      "name": "CustomerName",
+      "valueType": "string",
+      "required": true,
+      "kind": "discrete"
+    }
+  ],
+  "fields": [
+    {
+      "name": "CustomerName",
+      "dataType": "string",
+      "source": "dbo.Customers.CustomerName"
+    },
+    {
+      "name": "AddressLine1",
+      "dataType": "string",
+      "source": "dbo.Customers.AddressLine1"
+    },
+    {
+      "name": "City",
+      "dataType": "string",
+      "source": "dbo.Customers.City"
+    }
+  ],
+  "formulas": [],
+  "sections": [
+    {
+      "name": "Detail",
+      "kind": "detail",
+      "fields": ["AddressLine1", "City"]
+    }
+  ],
+  "subreports": [],
+  "dependencies": {
+    "tables": [
+      {
+        "name": "dbo.Customers",
+        "kind": "database-table"
+      }
+    ],
+    "views": []
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@openreportops/shared": ["./packages/shared/src/index.ts"],
+      "@openreportops/core": ["./packages/core/src/index.ts"],
+      "@openreportops/parsers": ["./packages/parsers/src/index.ts"],
+      "@openreportops/analyzers": ["./packages/analyzers/src/index.ts"],
+      "@openreportops/validators": ["./packages/validators/src/index.ts"],
+      "@openreportops/migration": ["./packages/migration/src/index.ts"],
+      "@openreportops/adapter-crystal-reports": ["./adapters/crystal-reports/src/index.ts"],
+      "@openreportops/adapter-sql-server": ["./adapters/sql-server/src/index.ts"],
+      "@openreportops/adapter-mysql": ["./adapters/mysql/src/index.ts"],
+      "@openreportops/adapter-postgresql": ["./adapters/postgresql/src/index.ts"],
+      "@openreportops/cli": ["./apps/cli/src/index.ts"],
+      "@openreportops/mcp-server": ["./apps/mcp-server/src/index.ts"]
+    }
+  },
+  "include": ["tests/**/*.ts", "vitest.config.ts", "vitest.workspace.ts"]
+}

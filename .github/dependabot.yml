@@ -1,0 +1,48 @@
+version: 2
+
+updates:
+  # Keep the workspace toolchain and library dependencies current. Minor and patch
+  # updates are grouped so maintainers review one pull request instead of twenty.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: UTC
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      dev-tooling:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      production:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Major upgrades to the compiler, test runner, and linter change behaviour and
+      # must be deliberate, reviewed changes rather than automated pull requests.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      - dependency-name: vitest
+        update-types: [version-update:semver-major]
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: '@modelcontextprotocol/sdk'
+        update-types: [version-update:semver-major]
+
+  # Keep GitHub Actions pinned versions current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "openreportops": {
+      "command": "npx",
+      "args": ["-y", "@openreportops/mcp-server", "--root", "/absolute/path/to/your/reports"],
+      "env": {}
+    }
+  }
+}

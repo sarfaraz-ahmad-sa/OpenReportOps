@@ -1,0 +1,15 @@
+# Normalize line endings for every text file so Windows and Unix contributors
+# produce identical diffs. Prettier is configured for LF, and CI checks formatting.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.rpt binary
+
+# Generated and vendored files are excluded from language statistics and diffs.
+pnpm-lock.yaml linguist-generated=true

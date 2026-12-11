@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "openreportops": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@openreportops/mcp-server", "--root", "./examples/report-definitions"]
+    }
+  }
+}

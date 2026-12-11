@@ -1,0 +1,6 @@
+{
+  "format": "openreportops.report-definition",
+  "formatVersion": "1.0",
+  "report": { "name": "Truncated example" },
+  "fields": [
+    { "name": "OrderId", "dataType": "number"

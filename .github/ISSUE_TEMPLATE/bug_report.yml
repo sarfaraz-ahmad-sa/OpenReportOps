@@ -1,0 +1,125 @@
+name: Bug report
+description: Report something that does not work as documented.
+title: '[Bug]: '
+labels: ['bug', 'needs triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        **Do not report security vulnerabilities here.** Use the Security tab to report
+        privately, as described in SECURITY.md.
+
+        Before filing, please check docs/roadmap.md. OpenReportOps is at Phase 0: parsers,
+        analyzers, validators, CLI commands, and MCP tools are not implemented yet, so
+        "feature X does nothing" is expected rather than a bug.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I have searched existing issues to avoid a duplicate.
+          required: true
+        - label: This is not a security vulnerability (those are reported privately).
+          required: true
+        - label: I have read docs/roadmap.md and this is not simply an unplanned phase.
+          required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the observed behaviour and why it is wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: |
+        Provide the smallest reproduction you can. Exact commands and their output help most.
+        Do not attach real customer reports or anything containing credentials or personal data.
+      placeholder: |
+        1. Run `pnpm ...`
+        2. Open ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: OpenReportOps version or commit
+      placeholder: 'v0.1.0 or a commit SHA'
+    validations:
+      required: true
+
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: Output of `node -v`.
+      placeholder: 'v22.12.0'
+    validations:
+      required: true
+
+  - type: input
+    id: pnpm
+    attributes:
+      label: pnpm version
+      description: Output of `pnpm -v`.
+      placeholder: '10.0.0'
+    validations:
+      required: false
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: 'macOS 15.1 / Ubuntu 24.04 / Windows 11'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      multiple: true
+      options:
+        - packages/core
+        - packages/parsers
+        - packages/analyzers
+        - packages/validators
+        - packages/migration
+        - packages/shared
+        - adapters/crystal-reports
+        - adapters/sql-server
+        - adapters/mysql
+        - adapters/postgresql
+        - apps/cli
+        - apps/mcp-server
+        - build or tooling
+        - documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output
+      description: |
+        Paste output, error messages, or diagnostics. Redact server names, paths, connection
+        strings, and anything else sensitive before pasting.
+      render: shell
+    validations:
+      required: false

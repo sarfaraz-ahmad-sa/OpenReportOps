@@ -1,0 +1,36 @@
+{
+  "name": "@openreportops/shared",
+  "version": "0.1.0",
+  "description": "Shared primitives for OpenReportOps: branded identifiers, result types, safe path handling, and structured logging.",
+  "keywords": [
+    "openreportops",
+    "reporting",
+    "typescript"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rimraf dist",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "rimraf": "6.1.4"
+  }
+}

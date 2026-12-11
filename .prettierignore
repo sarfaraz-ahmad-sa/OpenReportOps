@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+.artifacts
+pnpm-lock.yaml
+*.tsbuildinfo
+
+# Deliberately invalid fixture: it must stay unparseable JSON so that the parser
+# failure path has something real to fail against. See examples/README.md.
+examples/report-definitions/malformed.json
