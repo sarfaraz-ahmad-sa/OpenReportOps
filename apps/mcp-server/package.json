@@ -26,17 +26,21 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@openreportops/core": "workspace:*",
-    "@openreportops/parsers": "workspace:*",
-    "@openreportops/analyzers": "workspace:*",
-    "@openreportops/validators": "workspace:*",
-    "@openreportops/migration": "workspace:*",
-    "@openreportops/shared": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.2",
+    "@openreportops/analyzers": "workspace:*",
+    "@openreportops/core": "workspace:*",
+    "@openreportops/engine": "workspace:*",
+    "@openreportops/migration": "workspace:*",
+    "@openreportops/parsers": "workspace:*",
+    "@openreportops/shared": "workspace:*",
+    "@openreportops/validators": "workspace:*",
     "zod": "4.6.7"
   },
   "private": true,
   "devDependencies": {
     "rimraf": "6.1.4"
+  },
+  "bin": {
+    "openreportops-mcp": "./dist/main.js"
   }
 }

@@ -1,0 +1,260 @@
+import { readdir, stat } from 'node:fs/promises';
+import path from 'node:path';
+
+import { AdapterRegistry, type ReportAdapter, type ReportDefinition } from '@openreportops/core';
+import { JsonReportDefinitionAdapter, routePath } from '@openreportops/parsers';
+import {
+  DEFAULT_LIMITS,
+  err,
+  isInsideRoot,
+  ok,
+  type Diagnostic,
+  type ResourceLimits,
+  type Result,
+} from '@openreportops/shared';
+
+/**
+ * Discovery and loading of report definitions.
+ *
+ * The CLI and the MCP server both need to answer "which reports are here?" and "load this one", and
+ * they must answer identically. Putting that here rather than in each application is what stops the two
+ * from drifting: a limit enforced in one but not the other would be a security hole that only shows up
+ * through whichever interface a user happens to reach for.
+ */
+
+/** Why a load failed, in terms a caller can act on. */
+export type EngineFailure =
+  | { readonly kind: 'unsafe-path'; readonly message: string }
+  | { readonly kind: 'not-found'; readonly message: string }
+  | {
+      readonly kind: 'unsupported-format';
+      readonly message: string;
+      readonly known: readonly string[];
+    }
+  | {
+      readonly kind: 'ambiguous-format';
+      readonly message: string;
+      readonly adapters: readonly string[];
+    }
+  | { readonly kind: 'too-large'; readonly message: string }
+  | { readonly kind: 'invalid-content'; readonly message: string }
+  | { readonly kind: 'limit-exceeded'; readonly message: string };
+
+/** How the engine is configured for a run. */
+export interface EngineOptions {
+  /** Directory the engine may read. Every path is validated against it. */
+  readonly root: string;
+  readonly limits?: ResourceLimits | undefined;
+  /** Additional adapters beyond the built-in ones, e.g. the Crystal bridge adapter. */
+  readonly adapters?: readonly ReportAdapter[] | undefined;
+}
+
+/** A report definition plus where it came from. */
+export interface LoadedReport {
+  readonly definition: ReportDefinition;
+  /** Absolute path, already validated against the root. */
+  readonly absolutePath: string;
+  /** Path relative to the root, for display and diagnostics. */
+  readonly displayPath: string;
+  readonly diagnostics: readonly Diagnostic[];
+}
+
+/** The adapter set used when a caller supplies none. */
+export function defaultAdapters(): readonly ReportAdapter[] {
+  return [new JsonReportDefinitionAdapter()];
+}
+
+/**
+ * The engine's public surface.
+ *
+ * A class rather than free functions so the root and limits are resolved once, and so a caller cannot
+ * accidentally pass a different root to one operation than another.
+ */
+export class ReportEngine {
+  readonly #root: string;
+  readonly #limits: ResourceLimits;
+  readonly #registry: AdapterRegistry;
+
+  public constructor(options: EngineOptions) {
+    this.#root = path.resolve(options.root);
+    this.#limits = options.limits ?? DEFAULT_LIMITS;
+    this.#registry = new AdapterRegistry([...defaultAdapters(), ...(options.adapters ?? [])]);
+  }
+
+  /** The analysis root, already resolved. */
+  public get root(): string {
+    return this.#root;
+  }
+
+  public get limits(): ResourceLimits {
+    return this.#limits;
+  }
+
+  public get adapters(): readonly ReportAdapter[] {
+    return this.#registry.list();
+  }
+
+  /**
+   * Loads and parses one report.
+   *
+   * The path is validated lexically *before* any file-system call, so a traversal attempt is reported as
+   * a traversal attempt rather than as a missing file, and the file size is checked through an open
+   * handle so a file growing between the check and the read cannot exceed the limit.
+   */
+  public async load(requestedPath: string): Promise<Result<LoadedReport, EngineFailure>> {
+    const containment = this.#contain(requestedPath);
+    if (!containment.ok) return containment;
+
+    const absolutePath = containment.value;
+    const displayPath = this.#displayPath(absolutePath);
+
+    const stats = await stat(absolutePath).catch(() => undefined);
+    if (stats === undefined) {
+      return err({ kind: 'not-found', message: 'The report does not exist.' });
+    }
+    if (stats.isDirectory()) {
+      return err({ kind: 'not-found', message: 'The path is a directory, not a report.' });
+    }
+    if (stats.size > this.#limits.maxFileSizeBytes) {
+      return err({
+        kind: 'too-large',
+        message: `The report is ${stats.size} bytes, more than the ${this.#limits.maxFileSizeBytes} byte limit.`,
+      });
+    }
+
+    const decision = await this.route(absolutePath);
+
+    if (decision.status === 'unsupported') {
+      return err({
+        kind: 'unsupported-format',
+        message:
+          decision.known.length === 0
+            ? `No adapter can read "${displayPath}".`
+            : `No adapter can read "${displayPath}" yet. ${decision.known.map((format) => format.note).join(' ')}`,
+        known: decision.known.map((format) => format.id),
+      });
+    }
+
+    if (decision.status === 'ambiguous') {
+      return err({
+        kind: 'ambiguous-format',
+        message: `More than one adapter can read "${displayPath}", so the format is ambiguous.`,
+        adapters: decision.adapters.map((adapter) => adapter.id),
+      });
+    }
+
+    const parsed = await decision.adapter.parse({
+      absolutePath,
+      root: this.#root,
+      displayPath,
+      limits: this.#limits,
+    });
+
+    if (!parsed.ok) {
+      // The adapter's failure kinds map onto the engine's, so a caller sees one vocabulary.
+      switch (parsed.error.kind) {
+        case 'too-large':
+          return err({ kind: 'too-large', message: parsed.error.message });
+        case 'unsafe-input':
+          return err({ kind: 'unsafe-path', message: parsed.error.message });
+        case 'unsupported-format':
+          return err({ kind: 'unsupported-format', message: parsed.error.message, known: [] });
+        default:
+          return err({ kind: 'invalid-content', message: parsed.error.message });
+      }
+    }
+
+    return ok({
+      definition: parsed.value.definition,
+      absolutePath,
+      displayPath,
+      diagnostics: parsed.value.diagnostics,
+    });
+  }
+
+  /**
+   * Finds every report under a directory.
+   *
+   * Bounded on all three axes that matter: depth, file count, and file size. Symlinks are not followed,
+   * because a symlink is how a directory tree escapes a root without the path itself looking wrong.
+   */
+  public async discover(directory = '.'): Promise<Result<readonly LoadedReport[], EngineFailure>> {
+    const containment = this.#contain(directory);
+    if (!containment.ok) return containment;
+
+    const start = containment.value;
+    const found: LoadedReport[] = [];
+    const skipped: string[] = [];
+
+    const walk = async (current: string, depth: number): Promise<boolean> => {
+      if (depth > this.#limits.maxDepth) return true;
+
+      const entries = await readdir(current, { withFileTypes: true }).catch(() => undefined);
+      if (entries === undefined) return true;
+
+      // Sorted so discovery order is deterministic, and a bounded run is reproducible.
+      const ordered = [...entries].sort((left, right) =>
+        left.name < right.name ? -1 : left.name > right.name ? 1 : 0,
+      );
+
+      for (const entry of ordered) {
+        if (found.length >= this.#limits.maxFiles) return false;
+
+        const entryPath = path.join(current, entry.name);
+        if (entry.isDirectory()) {
+          if (await walk(entryPath, depth + 1)) continue;
+          return false;
+        }
+
+        // A symlink is skipped rather than followed: following one is how a bounded walk leaves the
+        // root without any single path looking wrong.
+        if (entry.isSymbolicLink() || !entry.isFile()) continue;
+
+        const loaded = await this.load(entryPath);
+        if (loaded.ok) found.push(loaded.value);
+        else skipped.push(entryPath);
+      }
+
+      return true;
+    };
+
+    const completed = await walk(start, 0);
+    const stoppedEarly = !completed || found.length >= this.#limits.maxFiles;
+
+    if (stoppedEarly) {
+      return err({
+        kind: 'limit-exceeded',
+        message: `Inventory stopped after ${found.length} report(s) because the ${this.#limits.maxFiles} file limit was reached.`,
+      });
+    }
+
+    return ok(found);
+  }
+
+  /** Routes a resolved absolute path to exactly one adapter. */
+  public async route(
+    absolutePath: string,
+  ): Promise<ReturnType<typeof routePath> extends Promise<infer T> ? T : never> {
+    return routePath(absolutePath, this.#registry.list());
+  }
+
+  /** Validates containment without touching the file system. */
+  #contain(candidate: string): Result<string, EngineFailure> {
+    const absolute = path.resolve(this.#root, candidate);
+    if (!isInsideRoot(this.#root, absolute)) {
+      // The message never echoes the rejected path: it can contain a user name or a customer identifier.
+      return err({
+        kind: 'unsafe-path',
+        message: 'The path is outside the configured analysis root.',
+      });
+    }
+    return ok(absolute);
+  }
+
+  #displayPath(absolutePath: string): string {
+    const relative = path.relative(this.#root, absolutePath);
+    return relative === '' || relative.startsWith('..')
+      ? path.basename(absolutePath)
+      : relative.split(path.sep).join('/');
+  }
+}
