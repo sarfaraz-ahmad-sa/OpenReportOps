@@ -142,3 +142,38 @@ export function normalizeIdentifier(identifier: string): string {
     .filter((part) => part.length > 0)
     .join('.');
 }
+
+/**
+ * Prefixes report platforms use for aggregate renderings in a section.
+ *
+ * A group footer renders `SumOfNetTotal` rather than an object bound to `NetTotal`, so a consumer that
+ * only looks for a declared asset name will call a legitimate summary a typo. Recognising the convention
+ * belongs here rather than in each consumer, because two implementations of one rule is how the parser
+ * and the validator came to disagree about the same report.
+ */
+const SUMMARY_PREFIXES = [
+  'DistinctCountOf',
+  'AverageOf',
+  'MaximumOf',
+  'MinimumOf',
+  'CountOf',
+  'SumOf',
+] as const;
+
+/**
+ * Returns the asset an aggregate rendering refers to, or `undefined`.
+ *
+ * A heuristic, and applied in the safe direction wherever it is used: it only ever suppresses an
+ * "unknown name" finding, never creates one.
+ */
+export function aggregateTargetOf(name: string): string | undefined {
+  for (const prefix of SUMMARY_PREFIXES) {
+    if (name.startsWith(prefix) && name.length > prefix.length) return name.slice(prefix.length);
+  }
+  return undefined;
+}
+
+/** Whether a name is an aggregate rendering such as `SumOfNetTotal`. */
+export function isAggregateRendering(name: string): boolean {
+  return aggregateTargetOf(name) !== undefined;
+}

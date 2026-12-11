@@ -1,4 +1,4 @@
-import { tokenizeExpression, type ReportDefinition } from '@openreportops/core';
+import { aggregateTargetOf, tokenizeExpression, type ReportDefinition } from '@openreportops/core';
 
 import { compareText } from './ordering.js';
 import type { AssetUsage, FormulaAnalysis, UsageSite } from './types.js';
@@ -125,26 +125,14 @@ function dedupe(sites: readonly UsageSite[]): readonly UsageSite[] {
 }
 
 /**
- * Prefixes report platforms use for aggregate renderings.
+ * Returns `X` for `SumOfX`, or `undefined` when the name is not a summary rendering.
  *
- * Recognising the convention is a heuristic, so it only ever *adds* usage sites. That is the
- * safe direction: an extra site makes a destructive edit more cautious, never less.
+ * Delegates to the shared convention in `@openreportops/core`. Recognising it is a heuristic, so it only
+ * ever *adds* usage sites here, which is the safe direction: an extra site makes a destructive edit more
+ * cautious, never less.
  */
-const SUMMARY_PREFIXES = [
-  'DistinctCountOf',
-  'AverageOf',
-  'MaximumOf',
-  'MinimumOf',
-  'CountOf',
-  'SumOf',
-] as const;
-
-/** Returns `X` for `SumOfX`, or `undefined` when the name is not a summary rendering. */
 export function summaryTargetOf(name: string): string | undefined {
-  for (const prefix of SUMMARY_PREFIXES) {
-    if (name.startsWith(prefix) && name.length > prefix.length) return name.slice(prefix.length);
-  }
-  return undefined;
+  return aggregateTargetOf(name);
 }
 
 function stripSigil(name: string): string {

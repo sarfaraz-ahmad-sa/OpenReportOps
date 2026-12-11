@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-import type { EngineFailure, ReportEngine } from '@openreportops/engine';
+import {
+  failureCode,
+  failureHint,
+  type EngineFailure,
+  type ReportEngine,
+} from '@openreportops/engine';
 
 /**
  * The contract every MCP tool in this server follows.
@@ -35,30 +40,16 @@ export interface ToolDiagnostic {
 /**
  * Converts an engine failure into a tool failure.
  *
- * The mapping is explicit rather than a passthrough so that a new engine failure kind forces a decision
- * here instead of leaking a raw message to a client. `unsafe-path` deliberately loses the path.
+ * The code comes from the engine so the CLI and this server cannot disagree about what a failure is
+ * called; the message and hint are the same ones a local run would show.
  */
 export function toToolFailure(failure: EngineFailure): ToolFailure {
-  switch (failure.kind) {
-    case 'unsafe-path':
-      return {
-        code: 'ERR_PATH_REJECTED',
-        message: failure.message,
-        hint: 'Paths must be inside the analysis root the server was started with.',
-      };
-    case 'not-found':
-      return { code: 'ERR_NOT_FOUND', message: failure.message };
-    case 'unsupported-format':
-      return { code: 'ERR_UNSUPPORTED_FORMAT', message: failure.message };
-    case 'ambiguous-format':
-      return { code: 'ERR_AMBIGUOUS_FORMAT', message: failure.message };
-    case 'too-large':
-      return { code: 'ERR_FILE_TOO_LARGE', message: failure.message };
-    case 'invalid-content':
-      return { code: 'ERR_INVALID_CONTENT', message: failure.message };
-    case 'limit-exceeded':
-      return { code: 'ERR_LIMIT_EXCEEDED', message: failure.message };
-  }
+  const hint = failureHint(failure);
+  return {
+    code: failureCode(failure),
+    message: failure.message,
+    ...(hint === undefined ? {} : { hint }),
+  };
 }
 
 /** A diagnostic as the engine and its packages produce it. */

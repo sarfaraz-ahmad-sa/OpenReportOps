@@ -16,6 +16,7 @@ import type {
   ReportAdapter,
   ReportDefinition,
 } from '@openreportops/core';
+import { isAggregateRendering } from '@openreportops/core';
 
 import { findSensitiveKeys, isSensitiveKey } from './sensitive-keys.js';
 import { REPORT_DEFINITION_FORMAT, SUPPORTED_FORMAT_VERSIONS } from './report-definition-format.js';
@@ -399,8 +400,10 @@ function semanticDiagnostics(document: ReportDefinitionDocument): Diagnostic[] {
     for (const rendered of section.fields) {
       if (fieldNames.has(rendered) || formulaNames.has(rendered) || parameterNames.has(rendered))
         continue;
-      // Sections legitimately render aggregates such as `SumOfNetTotal`, so this is
-      // informational: it flags a possible typo without claiming the report is broken.
+      // Sections legitimately render aggregates such as `SumOfNetTotal`. The convention is recognised
+      // through the shared helper, so this check and the validator's cannot disagree about the same
+      // report — which they did while each had its own copy of the rule.
+      if (isAggregateRendering(rendered)) continue;
       diagnostics.push(
         diagnostic(
           'report.section.field-unknown',

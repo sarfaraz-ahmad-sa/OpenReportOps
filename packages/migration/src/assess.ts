@@ -22,6 +22,18 @@ import type { MigrationAssessment, MigrationEffort } from './types.js';
 /** Platforms this assessment can target. */
 export type MigrationTarget = 'power-bi' | 'ssrs' | 'generic';
 
+/**
+ * Every supported target, in a stable order.
+ *
+ * Exported so a caller building a command-line flag or a schema enum cannot drift from the set the
+ * assessment actually understands.
+ */
+export const MIGRATION_TARGETS: readonly MigrationTarget[] = Object.freeze([
+  'generic',
+  'power-bi',
+  'ssrs',
+]);
+
 /** A concept in the source report and how the target handles it. */
 interface ConceptRule {
   /** Human-readable concept name, e.g. `cross-tab`. */

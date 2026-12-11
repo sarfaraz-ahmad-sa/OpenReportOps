@@ -8,6 +8,7 @@ import type { ReportDefinition, SchemaSnapshot } from '@openreportops/core';
 import {
   assessMigration,
   buildInventory,
+  MIGRATION_TARGETS,
   renderAssessmentMarkdown,
   renderDocument,
   renderInventoryMarkdown,
@@ -32,6 +33,14 @@ import type { EngineFailure, LoadedReport, ReportEngine } from './loader.js';
  * Every operation returns plain data. Formatting belongs to the caller: the CLI renders a table, the MCP
  * server returns JSON, and neither decides what the analysis means.
  */
+
+/**
+ * Migration targets, re-exported so a caller has one import site for engine types.
+ *
+ * Both applications build a flag or a schema enum from this list, and duplicating it would let them drift
+ * from the set the assessment actually understands.
+ */
+export { MIGRATION_TARGETS };
 
 /** A loaded report and its analysis, computed once and reused. */
 export interface InspectionResult {
