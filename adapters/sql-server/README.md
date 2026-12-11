@@ -7,13 +7,13 @@ Read-only Microsoft SQL Server schema introspection.
 The entire read surface is five fixed queries in `capture.ts`, listed in `CATALOGUE_VIEWS` so a
 reviewer can see all of it at a glance:
 
-| Query | Source |
-| --- | --- |
-| Tables and views | `INFORMATION_SCHEMA.TABLES` |
-| Columns, types, nullability, ordinals | `INFORMATION_SCHEMA.COLUMNS` |
-| Primary keys | `INFORMATION_SCHEMA.TABLE_CONSTRAINTS`, `KEY_COLUMN_USAGE` |
-| Foreign keys, in column order | `sys.foreign_key_columns`, `sys.foreign_keys`, `sys.tables`, `sys.columns`, `sys.schemas` |
-| Indexes and uniqueness | `sys.indexes`, `sys.index_columns` |
+| Query                                 | Source                                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Tables and views                      | `INFORMATION_SCHEMA.TABLES`                                                               |
+| Columns, types, nullability, ordinals | `INFORMATION_SCHEMA.COLUMNS`                                                              |
+| Primary keys                          | `INFORMATION_SCHEMA.TABLE_CONSTRAINTS`, `KEY_COLUMN_USAGE`                                |
+| Foreign keys, in column order         | `sys.foreign_key_columns`, `sys.foreign_keys`, `sys.tables`, `sys.columns`, `sys.schemas` |
+| Indexes and uniqueness                | `sys.indexes`, `sys.index_columns`                                                        |
 
 Foreign keys and indexes come from `sys` rather than `INFORMATION_SCHEMA`, which does not expose
 composite key order or index uniqueness usefully.

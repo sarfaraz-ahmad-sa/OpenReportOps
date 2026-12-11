@@ -91,3 +91,13 @@ describe('toReferenceKind', () => {
     expect(toReferenceKind('unknown')).toBe('unresolved');
   });
 });
+
+describe('identifier normalization is not a path rule', () => {
+  it('mangles a relative path, which is why callers must not apply it to one', () => {
+    // Pinning the reason: `normalizeIdentifier` strips leading punctuation as if it were SQL quoting,
+    // so `./child.json` becomes `/child.json`. A subreport target is a path and must be preserved
+    // verbatim, which is why the mappers special-case it.
+    expect(normalizeIdentifier('./customer-address.json')).toBe('/customer-address.json');
+    expect(normalizeIdentifier('./customer-address.json')).not.toBe('./customer-address.json');
+  });
+});

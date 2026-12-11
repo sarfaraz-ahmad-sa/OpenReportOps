@@ -397,6 +397,9 @@ importers:
 
   packages/migration:
     dependencies:
+      '@openreportops/analyzers':
+        specifier: workspace:*
+        version: link:../analyzers
       '@openreportops/core':
         specifier: workspace:*
         version: link:../core

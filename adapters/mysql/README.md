@@ -6,13 +6,13 @@ Read-only MySQL and MariaDB schema introspection.
 
 Five fixed queries in `capture.ts`, listed in `CATALOGUE_VIEWS`:
 
-| Query | Source |
-| --- | --- |
-| Tables and views | `information_schema.TABLES` |
-| Columns, types, nullability, ordinals | `information_schema.COLUMNS` |
-| Primary keys | `information_schema.KEY_COLUMN_USAGE` |
-| Foreign keys, in column order | `information_schema.KEY_COLUMN_USAGE` |
-| Indexes and uniqueness | `information_schema.STATISTICS` |
+| Query                                 | Source                                |
+| ------------------------------------- | ------------------------------------- |
+| Tables and views                      | `information_schema.TABLES`           |
+| Columns, types, nullability, ordinals | `information_schema.COLUMNS`          |
+| Primary keys                          | `information_schema.KEY_COLUMN_USAGE` |
+| Foreign keys, in column order         | `information_schema.KEY_COLUMN_USAGE` |
+| Indexes and uniqueness                | `information_schema.STATISTICS`       |
 
 MySQL reports the current database in `TABLE_SCHEMA`, so the table and column queries are scoped to
 the profile's database and the catalogue is read for that database alone.

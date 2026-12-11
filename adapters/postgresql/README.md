@@ -6,13 +6,13 @@ Read-only PostgreSQL schema introspection.
 
 Five fixed queries in `capture.ts`, listed in `CATALOGUE_VIEWS`:
 
-| Query | Source |
-| --- | --- |
-| Tables and views | `information_schema.tables` |
-| Columns, types, nullability, ordinals | `information_schema.columns` |
-| Primary keys, in column order | `pg_catalog.pg_constraint` with `unnest(...) WITH ORDINALITY` |
-| Foreign keys, in column order | `pg_catalog.pg_constraint` with paired `unnest` over `conkey`/`confkey` |
-| Indexes and uniqueness | `pg_catalog.pg_index` |
+| Query                                 | Source                                                                  |
+| ------------------------------------- | ----------------------------------------------------------------------- |
+| Tables and views                      | `information_schema.tables`                                             |
+| Columns, types, nullability, ordinals | `information_schema.columns`                                            |
+| Primary keys, in column order         | `pg_catalog.pg_constraint` with `unnest(...) WITH ORDINALITY`           |
+| Foreign keys, in column order         | `pg_catalog.pg_constraint` with paired `unnest` over `conkey`/`confkey` |
+| Indexes and uniqueness                | `pg_catalog.pg_index`                                                   |
 
 Columns come from `information_schema` because it is portable across versions. Keys and indexes come
 from `pg_catalog` because `information_schema` does not report column order within a composite key or
