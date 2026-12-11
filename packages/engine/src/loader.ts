@@ -7,6 +7,7 @@ import {
   DEFAULT_LIMITS,
   err,
   isInsideRoot,
+  isRealPathInsideRoot,
   ok,
   type Diagnostic,
   type ResourceLimits,
@@ -144,7 +145,24 @@ export class ReportEngine {
     const absolutePath = containment.value;
     const displayPath = this.#displayPath(absolutePath);
 
-    const stats = await stat(absolutePath).catch(() => undefined);
+    // The lexical check above cannot see a symlink. Without this second check a file *inside* the root
+    // that links to a file outside it would be read, which is a way to reach anything on the machine
+    // through a path that looks legitimate.
+    const resolved = await isRealPathInsideRoot(this.#root, absolutePath);
+    if (!resolved.ok) {
+      if (resolved.error.code === 'ERR_PATH_OUTSIDE_ROOT') {
+        return err({
+          kind: 'unsafe-path',
+          message:
+            'The path resolves outside the analysis root, for example through a symbolic link.',
+        });
+      }
+      // A missing target is reported as missing rather than as unsafe, so a user is not sent looking for
+      // a traversal problem that does not exist.
+      return err({ kind: 'not-found', message: 'The report does not exist.' });
+    }
+
+    const stats = await stat(resolved.value).catch(() => undefined);
     if (stats === undefined) {
       return err({ kind: 'not-found', message: 'The report does not exist.' });
     }
@@ -158,7 +176,7 @@ export class ReportEngine {
       });
     }
 
-    const decision = await this.route(absolutePath);
+    const decision = await this.route(resolved.value);
 
     if (decision.status === 'unsupported') {
       return err({
@@ -180,7 +198,9 @@ export class ReportEngine {
     }
 
     const parsed = await decision.adapter.parse({
-      absolutePath,
+      // The resolved path, not the requested one: the adapter must read the target the containment check
+      // approved rather than re-following the symlink.
+      absolutePath: resolved.value,
       root: this.#root,
       displayPath,
       limits: this.#limits,
@@ -202,7 +222,7 @@ export class ReportEngine {
 
     return ok({
       definition: parsed.value.definition,
-      absolutePath,
+      absolutePath: resolved.value,
       displayPath,
       diagnostics: parsed.value.diagnostics,
     });

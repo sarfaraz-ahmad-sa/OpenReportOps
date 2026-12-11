@@ -69,6 +69,19 @@ inventory run at 10,000 files, retained diagnostics at 5,000, and a single expre
 100,000 characters. Limits are enforced by the core before an adapter is invoked, and are
 configurable through `withLimits`, never implicitly raised by an adapter.
 
+### 3.2a Escaping the root through a symlink
+
+_Threat._ A path that looks legitimate — a file inside the analysis root — is a symbolic link to a file
+outside it, so a successful containment check still reads something the operator never intended to expose.
+
+_Mitigation._ Two checks, because one is not enough. `isInsideRoot` is lexical and cannot see a link;
+`isRealPathInsideRoot` resolves both sides with `realpath` and revalidates. `load` performs both, and the
+resolved path — not the requested one — is what the adapter reads, so the link cannot be re-followed later
+in the pipeline. Discovery skips symlinks entirely.
+
+This was a real hole found by a probe, not a hypothetical: a direct load accepted a link out of the root
+while discovery skipped it. The regression test is in `tests/security/path-traversal.test.ts`.
+
 ### 3.3 Credential exposure
 
 _Threat._ A connection string captured from a report definition, an error message, or a

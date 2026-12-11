@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { ReportEngine } from '@openreportops/engine';
 import { isRealPathInsideRoot, resolveInsideRoot } from '@openreportops/shared';
 
 /**
@@ -88,6 +89,103 @@ describe('security: path containment', () => {
     for (const attempt of ['safe\0.json', 'nested\0/../../secret.json', '\0']) {
       const result = resolveInsideRoot(root, attempt);
       expect(result.ok, `expected rejection for ${JSON.stringify(attempt)}`).toBe(false);
+    }
+  });
+});
+
+/**
+ * Engine-level containment.
+ *
+ * These cases were added after a probe found that `load` accepted a symlink pointing outside the root,
+ * even though discovery skipped one. The lexical check could not see it, so loading performed a
+ * symlink-aware check as well. Each test below is a regression for that class of hole, not a restatement
+ * of the helper tests above.
+ */
+describe('security: engine containment', () => {
+  const document = (name: string): string =>
+    JSON.stringify({
+      format: 'openreportops.report-definition',
+      formatVersion: '1.0',
+      report: { name },
+    });
+
+  async function fixture(): Promise<{ root: string; outside: string }> {
+    const base = await mkdtemp(path.join(tmpdir(), 'oro-engine-sec-'));
+    const root = path.join(base, 'root');
+    const outside = path.join(base, 'outside');
+    await mkdir(root, { recursive: true });
+    await mkdir(outside, { recursive: true });
+    await writeFile(path.join(outside, 'secret.json'), document('Secret'), 'utf8');
+    return { root, outside };
+  }
+
+  it('refuses to load a report through a symlink that leaves the root', async () => {
+    const { root, outside } = await fixture();
+    await symlink(path.join(outside, 'secret.json'), path.join(root, 'link.json'));
+
+    const engine = new ReportEngine({ root });
+    const result = await engine.load('link.json');
+
+    // Before the fix this returned `ok: true` and the report named "Secret" was read.
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.kind).toBe('unsafe-path');
+  });
+
+  it('refuses a symlinked directory, not only a symlinked file', async () => {
+    const { root, outside } = await fixture();
+    await symlink(outside, path.join(root, 'linkdir'));
+
+    const engine = new ReportEngine({ root });
+    const result = await engine.load('linkdir/secret.json');
+    expect(result.ok).toBe(false);
+  });
+
+  it('still loads a symlink that stays inside the root', async () => {
+    // A symlink is not inherently unsafe; only leaving the root is. Refusing every link would break a
+    // legitimate layout.
+    const { root } = await fixture();
+    await writeFile(path.join(root, 'real.json'), document('Real'), 'utf8');
+    await symlink(path.join(root, 'real.json'), path.join(root, 'alias.json'));
+
+    const engine = new ReportEngine({ root });
+    const result = await engine.load('alias.json');
+
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.definition.name).toBe('Real');
+  });
+
+  it('skips a symlink during a walk rather than following it', async () => {
+    const { root, outside } = await fixture();
+    await symlink(path.join(outside, 'secret.json'), path.join(root, 'link.json'));
+
+    const engine = new ReportEngine({ root });
+    const result = await engine.discover('.');
+
+    expect(result.ok).toBe(true);
+    if (result.ok)
+      expect(result.value.some((entry) => entry.displayPath === 'link.json')).toBe(false);
+  });
+
+  it('rejects a NUL byte in a path segment', async () => {
+    const { root } = await fixture();
+    const engine = new ReportEngine({ root });
+    const result = await engine.load('sub\0.json');
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.kind).toBe('unsafe-path');
+  });
+
+  it('does not echo the rejected path in a containment failure', async () => {
+    const { root, outside } = await fixture();
+    await symlink(path.join(outside, 'secret.json'), path.join(root, 'link.json'));
+
+    const engine = new ReportEngine({ root });
+    const result = await engine.load('link.json');
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.message).not.toContain('secret.json');
+      expect(result.error.message).not.toContain(outside);
+      expect(result.error.message).not.toContain(root);
     }
   });
 });

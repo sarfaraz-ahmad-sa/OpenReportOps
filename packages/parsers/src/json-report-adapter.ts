@@ -6,6 +6,7 @@ import {
   diagnostic,
   err,
   ok,
+  redactSecrets,
   type Diagnostic,
   type Result,
 } from '@openreportops/shared';
@@ -14,7 +15,9 @@ import type {
   ParseRequest,
   ParseSuccess,
   ReportAdapter,
+  ReportDataSource,
   ReportDefinition,
+  ReportTable,
 } from '@openreportops/core';
 import { isAggregateRendering } from '@openreportops/core';
 
@@ -145,6 +148,24 @@ export class JsonReportDefinitionAdapter implements ReportAdapter {
 
     diagnostics.push(...semanticDiagnostics(document));
 
+    // SQL text is the one free-text field a report legitimately carries, and a command object can hold a
+    // hardcoded logon. `document` is untouched; the redaction is applied to the mapped model below and
+    // reported, so a user sees that the text they are reading has been altered.
+    const redactions = countRedactions(document);
+    if (redactions > 0) {
+      diagnostics.push(
+        diagnostic(
+          'report.credential.redacted-in-sql',
+          'warning',
+          `Credential-shaped text was redacted from ${redactions} SQL field(s). The report file itself is unchanged.`,
+          {
+            path: request.displayPath,
+            hint: 'Read the original SQL in the report; this output has had credential-shaped values replaced.',
+          },
+        ),
+      );
+    }
+
     const definition: ReportDefinition = {
       name: document.report.name,
       format: document.format,
@@ -158,10 +179,10 @@ export class JsonReportDefinitionAdapter implements ReportAdapter {
       sorts: document.sorts.map(mapSort),
       runningTotals: document.runningTotals.map(mapRunningTotal),
       subreports: document.subreports.map(mapSubreport),
-      dataSources: document.dataSources.map(mapDataSource),
+      dataSources: document.dataSources.map((source) => redactDataSourceSql(mapDataSource(source))),
       // Folding the legacy block in keeps `tables` and `coverage.tables` consistent.
       tables: mergeTables(
-        document.tables.map(mapTable),
+        document.tables.map((table) => redactTableSql(mapTable(table))),
         mapDependencyTables(document.dependencies),
       ),
       references: buildReferences(document),
@@ -283,6 +304,42 @@ export class JsonReportDefinitionAdapter implements ReportAdapter {
       markerInHead: text.slice(0, FORMAT_SNIFF_BYTES).includes(REPORT_DEFINITION_FORMAT),
     });
   }
+}
+
+/**
+ * Redacts credential-shaped values from a table's SQL, leaving everything else intact.
+ *
+ * Only `commandText` is touched. A report's SQL is otherwise returned verbatim, because reading it is the
+ * point of the tool and a silent rewrite would be worse than the risk: the diagnostic is what keeps the
+ * user informed.
+ */
+function redactTableSql(table: ReportTable): ReportTable {
+  if (table.commandText === undefined) return table;
+  const redacted = redactSecrets(table.commandText);
+  return redacted === table.commandText ? table : { ...table, commandText: redacted };
+}
+
+function redactDataSourceSql(source: ReportDataSource): ReportDataSource {
+  if (source.commandText === undefined) return source;
+  const redacted = redactSecrets(source.commandText);
+  return redacted === source.commandText ? source : { ...source, commandText: redacted };
+}
+
+/** Counts how many SQL fields had something redacted, for the diagnostic. */
+function countRedactions(document: ReportDefinitionDocument): number {
+  let count = 0;
+  for (const table of document.tables) {
+    if (table.commandText !== undefined && redactSecrets(table.commandText) !== table.commandText)
+      count += 1;
+  }
+  for (const source of document.dataSources) {
+    if (
+      source.commandText !== undefined &&
+      redactSecrets(source.commandText) !== source.commandText
+    )
+      count += 1;
+  }
+  return count;
 }
 
 class FileTooLargeError extends Error {}
