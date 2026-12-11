@@ -22,6 +22,14 @@ coverage/
 npm-debug.log*
 pnpm-debug.log*
 
+# .NET build output from the optional Crystal Reports bridge.
+# Compiling the bridge (locally or in .github/workflows/crystal-bridge.yml) writes these, and they must
+# never be committed: `bin/` would carry a compiled assembly, and `obj/` carries restore state. The
+# bridge is built on demand, not shipped. No TypeScript package uses a top-level `bin/` directory; their
+# `bin` entries point at `dist/main.js`.
+bin/
+obj/
+
 # Editors and OS
 .DS_Store
 Thumbs.db

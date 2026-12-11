@@ -75,6 +75,42 @@ that was never tested.
 | 6      | Investigation of documented export capabilities, then the verified export parser with integration tests. |
 | Post-6 | Optional, clearly separated Windows/.NET adapter for licensed SDK environments.                          |
 
+## Building the Windows bridge
+
+The optional C# bridge lives in `adapters/crystal-reports/bridge`. It targets **.NET Framework
+4.8**, because the SAP Crystal Reports runtime for .NET ships as .NET Framework assemblies and
+cannot be loaded by a .NET (Core) host process.
+
+`pnpm verify` does **not** compile it. The bridge needs a .NET SDK, which is not part of the
+Node toolchain, so a C# compile error will not fail the main gate. The
+[`crystal-bridge` workflow](../.github/workflows/crystal-bridge.yml) builds it on
+`windows-latest` for that reason. If you change anything under the bridge, build it yourself:
+
+```bash
+dotnet build adapters/crystal-reports/bridge/OpenReportOps.CrystalBridge.csproj \
+  -c Release \
+  -p:CrystalRuntimeAvailable=false \
+  --nologo
+```
+
+`-p:CrystalRuntimeAvailable=false` is the same configuration CI uses: no proprietary assembly is
+referenced, so the project compiles on a machine with no Crystal installation. It is also the
+configuration the bridge itself expects on such a machine — it answers the handshake with
+`runtimeAvailable=false` and lists no operations.
+
+The project sets `TreatWarningsAsErrors` and `Nullable enable`, so it compiles cleanly with zero
+warnings. Two consequences are worth knowing when editing it:
+
+- The .NET Framework reference assemblies predate nullable annotations, so BCL methods such as
+  `string.IsNullOrEmpty` carry no null-state information. A null check written as
+  `if (string.IsNullOrEmpty(value))` will not narrow `value` for the compiler; write
+  `value == null || value.Length == 0` instead.
+- `string.Contains(string, StringComparison)` does not exist on .NET Framework 4.8. Use
+  `IndexOf(..., StringComparison) >= 0`. Note that `Enumerable.ToHashSet` **is** available — it
+  arrived in .NET Framework 4.7.2 — despite often being described as a .NET Standard 2.1-only API.
+
+Build output goes to `bin/` and `obj/`, which are git-ignored. Never commit them.
+
 ## Frequently asked
 
 **Can OpenReportOps read my `.rpt` files today?** No. Nothing in the repository reads raw

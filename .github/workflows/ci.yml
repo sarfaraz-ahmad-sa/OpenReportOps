@@ -41,6 +41,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # Build must run before lint and typecheck.
+      #
+      # ESLint's type-aware rules and `tsc -p <package>` both resolve cross-package types through each
+      # package's `dist/`, which does not exist in a fresh clone until it is built. With the steps in the
+      # other order, a clean checkout produced ~2,600 `no-unsafe-member-access` errors and
+      # `Cannot find module '@openreportops/shared'` failures — none of which were real defects.
+      #
+      # The root `pnpm verify` script already builds first, so this ordering also keeps CI and local runs
+      # identical. Do not reorder these steps.
+      - name: Build
+        run: pnpm build
+
       - name: Check formatting
         run: pnpm format:check
 
@@ -52,9 +64,6 @@ jobs:
 
       - name: Typecheck tests
         run: pnpm typecheck:tests
-
-      - name: Build
-        run: pnpm build
 
       - name: Test
         # This includes the documentation-claim tests, which assert that the tool list, the command list,

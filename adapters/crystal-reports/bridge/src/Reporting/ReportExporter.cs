@@ -114,6 +114,10 @@ namespace OpenReportOps.CrystalBridge.Reporting
                 return;
             }
 
+            // `Enumerable.ToHashSet` is available on .NET Framework 4.8: it was added in .NET Framework
+            // 4.7.2 and is present in the net48 reference assemblies. (It is often described as a .NET
+            // Standard 2.1-only API, which is not accurate — `string.Contains(string, StringComparison)`
+            // is the overload that genuinely is unavailable here.) Verified by compiling this project.
             var declared = SdkReflection.EnumerateProperty(document, "ParameterFields")
                 .Select(field => SdkReflection.ReadString(field, "Name"))
                 .Where(name => name != null)

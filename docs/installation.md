@@ -53,6 +53,7 @@ Run these from the repository root.
 | `pnpm test:watch`       | Vitest in watch mode.                                                       |
 | `pnpm test:coverage`    | Coverage report written to `coverage/`.                                     |
 | `pnpm verify`           | The full gate: build, format check, lint, typecheck, typecheck tests, test. |
+| `pnpm verify:clean`     | Removes all `dist/` output, then runs the full gate from that clean state.  |
 
 ## 4. Verify an install
 
@@ -63,7 +64,53 @@ pnpm verify
 Expect a clean build, a Prettier pass, zero ESLint errors, zero type errors, and a passing
 Vitest run across the `unit`, `integration`, and `security` projects.
 
-## 5. Troubleshooting
+To confirm the same thing from a state with no build output at all, run:
+
+```bash
+pnpm verify:clean
+```
+
+This deletes every package's `dist/` directory, fails immediately if any `dist/` survives or if
+a workspace member has no `clean` script, and only then runs the gate. Use it before opening a
+pull request and whenever a build-related change could affect the gate — it is the only command
+that reproduces what CI does on a fresh checkout.
+
+## 5. Build before lint and typecheck
+
+This is the one ordering rule in the project, and it is not a style preference.
+
+**`pnpm build` must run before `pnpm lint`, `pnpm typecheck`, and `pnpm typecheck:tests`.**
+
+Two mechanisms make the order mandatory:
+
+- ESLint applies type-aware rules (`recommendedTypeChecked`) to `packages/*/src`,
+  `apps/*/src`, and `adapters/*/src`, resolving types through `projectService`.
+- Each package's `tsconfig.json` resolves the other workspace packages through their
+  `package.json` `main` and `types` fields, which point at `dist/`.
+
+In a fresh clone there is no `dist/`, so cross-package types cannot be resolved. The result is
+not a small number of warnings: a clean checkout produced roughly 2,600
+`@typescript-eslint/no-unsafe-member-access` errors and
+`Cannot find module '@openreportops/shared'` failures, none of which were real defects. Building
+first removes all of them.
+
+`pnpm verify` and `pnpm verify:clean` both build first, so they are always safe to run.
+The individual commands are only safe in this order:
+
+```bash
+pnpm build
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm typecheck:tests
+pnpm test
+```
+
+CI runs the same sequence in the same order. Do not reorder the steps in
+`.github/workflows/ci.yml` or `.github/workflows/release.yml`; the `Build` step carries a comment
+explaining why it sits where it does.
+
+## 6. Troubleshooting
 
 **`Unsupported engine` during install.** Your Node version is outside
 `>=22.0.0 <26.0.0`. Switch with `nvm use`, then re-run `pnpm install`.
@@ -71,6 +118,11 @@ Vitest run across the `unit`, `integration`, and `security` projects.
 **`ERR_PNPM_NO_MATCHING_VERSION` or unresolved workspace packages.** The lockfile and
 `package.json` files disagree. Run `pnpm install` from the repository root, not from a
 subpackage, so workspace links are created.
+
+**ESLint reports thousands of type-aware rule failures, or `tsc` cannot find
+`@openreportops/shared`.** You are running lint or typecheck before a build. Cross-package types
+resolve through each package's `dist/`, which does not exist yet. Run `pnpm build` first, or use
+`pnpm verify`. See section 5.
 
 **ESLint reports type-aware rule failures in a package you just edited.** Type-aware lint
 uses the package's `tsconfig.json` through `projectService`. Make sure the file is inside

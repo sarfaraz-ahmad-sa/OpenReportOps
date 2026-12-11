@@ -42,7 +42,8 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:security": "vitest run --project security",
-    "verify": "pnpm build && pnpm format:check && pnpm lint && pnpm typecheck && pnpm typecheck:tests && pnpm test"
+    "verify": "pnpm build && pnpm format:check && pnpm lint && pnpm typecheck && pnpm typecheck:tests && pnpm test",
+    "verify:clean": "pnpm clean && node scripts/assert-clean.js && pnpm verify"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -221,7 +221,12 @@ namespace OpenReportOps.CrystalBridge
         {
             var member = Member(name);
             var value = member == null ? null : member.AsString();
-            if (string.IsNullOrEmpty(value))
+            // An explicit null and length check rather than `string.IsNullOrEmpty`. The .NET Framework
+            // reference assemblies predate nullable annotations, so `IsNullOrEmpty` carries no
+            // null-state information and the compiler could not see that `value` is non-null on the
+            // non-nullable return below. Testing `value == null` directly narrows it without needing a
+            // null-forgiving operator.
+            if (value == null || value.Length == 0)
             {
                 throw new ProtocolException("parameter '" + name + "' must be a non-empty string");
             }
