@@ -15,8 +15,8 @@ export interface FormatDescriptor {
 /**
  * Result of routing a file to an adapter.
  *
- * `unsupported` is an expected outcome, not an error: users routinely point
- * OpenReportOps at files it cannot read, and the CLI must explain why.
+ * `unsupported` is an expected outcome, not an error: users routinely point OpenReportOps
+ * at files it cannot read, and the CLI must explain why rather than fail opaquely.
  */
 export type RoutingDecision =
   | { readonly status: 'routed'; readonly adapter: ReportAdapter }
@@ -26,12 +26,3 @@ export type RoutingDecision =
       readonly extension: string;
       readonly known: readonly FormatDescriptor[];
     };
-
-/** Routes a file to at most one adapter using the supplied descriptors. */
-export interface FormatRouter {
-  readonly descriptors: readonly FormatDescriptor[];
-  readonly route: (
-    displayPath: string,
-    canParse: (adapter: ReportAdapter) => boolean,
-  ) => RoutingDecision;
-}

@@ -34,9 +34,27 @@ export interface ReportReference {
   readonly raw: string;
   /** Normalized identifier used when matching against a schema snapshot. */
   readonly name: string;
-  /** Owning container when known, e.g. the schema or catalog name. */
-  readonly container?: string;
+  /**
+   * Owning container when known, e.g. the schema or catalog name.
+   *
+   * The optional *attributes* on this interface accept `undefined` explicitly. The project
+   * enables `exactOptionalPropertyTypes`, and for descriptive attributes such as this one
+   * "absent" and "undefined" are the same thing, so requiring every producer to use a
+   * conditional spread would add noise without adding safety. Structural fields elsewhere
+   * stay strict.
+   */
+  readonly container?: string | undefined;
+  /**
+   * Table the reference belongs to, for column-level validation.
+   *
+   * Populated when the source expressed it, e.g. `dbo.Orders` for `dbo.Orders.OrderId`.
+   * Kept separate from {@link container} because containers differ between platforms:
+   * `container` is the schema, `table` is the relation inside it.
+   */
+  readonly table?: string | undefined;
+  /** Column the reference points at, when the reference is column-level. */
+  readonly column?: string | undefined;
   /** Report section or formula from which the reference originates. */
-  readonly origin?: string;
+  readonly origin?: string | undefined;
   readonly confidence: Confidence;
 }
