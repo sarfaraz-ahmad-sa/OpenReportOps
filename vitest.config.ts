@@ -4,9 +4,21 @@ import { defineConfig } from 'vitest/config';
 /**
  * Workspace alias map.
  *
- * Tests resolve workspace packages straight to their TypeScript sources so that
- * `pnpm test` works without a prior `pnpm build`, and coverage reflects the code
+ * Tests resolve workspace packages straight to their TypeScript sources, so coverage reflects the code
  * under test rather than compiled output.
+ *
+ * What that buys depends on the project:
+ *
+ * - The `unit` and `security` projects import workspace packages in-process, so the aliases resolve
+ *   them and those suites run on a tree with no build output.
+ * - Some `integration` tests spawn the CLI and MCP server as child processes. A spawned process cannot
+ *   use a bundler alias, so those suites need real compiled entrypoints — `apps/cli/dist/main.js` and
+ *   `apps/mcp-server/dist/main.js`.
+ *
+ * From a clean checkout, run `pnpm build` before the full suite. `pnpm verify:clean` is the
+ * recommended full verification command: it removes every `dist/`, runs the gate, and fails if the
+ * clean step did not actually happen. Note that the aliases do not make `pnpm test` itself
+ * build-free — plain `pnpm test` on an unbuilt tree fails those integration suites.
  */
 const workspaceAliases: Record<string, string> = {
   '@openreportops/shared': './packages/shared/src/index.ts',
