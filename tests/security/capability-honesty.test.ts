@@ -4,8 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import {
-  CRYSTAL_REPORTS_CAPABILITIES,
-  CRYSTAL_REPORTS_SUPPORTED_INPUTS,
+  CRYSTAL_FEATURES,
+  CRYSTAL_FEATURE_REQUIREMENTS,
+  resolveCrystalCapabilities,
+  toAdapterCapabilities,
+  BRIDGE_OPERATIONS,
+  CRYSTAL_RPT_FORMAT,
 } from '@openreportops/adapter-crystal-reports';
 import { CATALOGUE_VIEWS as MSSQL_VIEWS } from '@openreportops/adapter-sql-server';
 import { CATALOGUE_VIEWS as MYSQL_VIEWS } from '@openreportops/adapter-mysql';
@@ -21,17 +25,59 @@ const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
  * without a verifying integration test is a correctness bug, not a harmless overstatement.
  */
 describe('security: capability claims stay honest', () => {
-  it('claims no verified Crystal Reports capability yet', () => {
-    const claimed = Object.entries(CRYSTAL_REPORTS_CAPABILITIES).filter(([, value]) => value);
-    expect(
-      claimed.map(([name]) => name),
-      'Crystal Reports capability flags may only be raised with a verifying integration test',
-    ).toEqual([]);
+  it('claims no Crystal Reports capability at all without a live bridge handshake', () => {
+    // Capabilities are derived from the bridge's own handshake, so with no handshake every feature
+    // must be unavailable and every adapter flag false. This is the guard that stops documentation
+    // from advertising support that only exists in a comment.
+    const report = resolveCrystalCapabilities(undefined);
+    expect(report.status).toBe('bridge-unavailable');
+    expect(report.features.every((feature) => feature.status !== 'available')).toBe(true);
+
+    const flags = toAdapterCapabilities(report);
+    expect(Object.values(flags).every((value) => value === false)).toBe(true);
   });
 
-  it('does not accept raw .rpt binaries', () => {
-    expect(CRYSTAL_REPORTS_SUPPORTED_INPUTS).not.toContain('raw-rpt-binary');
-    expect(CRYSTAL_REPORTS_SUPPORTED_INPUTS).toContain('report-definition-export');
+  it('marks every Crystal feature as unverified, because no runtime is tested here', () => {
+    for (const feature of CRYSTAL_FEATURES) {
+      expect(
+        CRYSTAL_FEATURE_REQUIREMENTS[feature].verification,
+        `${feature} may only be marked verified once a real SAP runtime has been exercised`,
+      ).toBe('unverified');
+    }
+  });
+
+  it('claims no capability the bridge does not implement', () => {
+    // A bridge that offers only a handshake and an inspection must not enable editing or export.
+    const report = resolveCrystalCapabilities({
+      bridgeVersion: 'test',
+      protocolVersion: '1.0',
+      runtimeAvailable: true,
+      platform: 'win32',
+      operations: ['handshake', 'inspect'],
+      notes: [],
+    });
+
+    const available = report.features
+      .filter((feature) => feature.status === 'available')
+      .map((feature) => feature.feature);
+    expect(available).not.toContain('edit.formula');
+    expect(available).not.toContain('export.pdf');
+    expect(available).toContain('inspect.metadata');
+  });
+
+  it('does not treat a raw .rpt file as a parseable export', () => {
+    // The two are different artifacts with different editability, and conflating them would make the
+    // in-place edit safeguard meaningless.
+    expect(CRYSTAL_RPT_FORMAT).toBe('crystal-reports.rpt');
+    expect(CRYSTAL_RPT_FORMAT).not.toContain('export');
+  });
+
+  it('declares no raw-binary parsing operation', () => {
+    // Every operation is either inspection, editing, verification, or export. A raw parse would have
+    // to appear here, and its absence is the guarantee that no such path exists.
+    for (const operation of BRIDGE_OPERATIONS) {
+      expect(operation).not.toMatch(/raw|binary|parse/i);
+    }
   });
 
   it('documents the Crystal Reports limitations in the adapter README', async () => {
