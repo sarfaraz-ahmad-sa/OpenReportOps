@@ -204,8 +204,8 @@ importers:
         specifier: workspace:*
         version: link:packages/shared
       '@types/node':
-        specifier: 24.10.1
-        version: 24.10.1
+        specifier: 26.6.11
+        version: 26.6.11
       '@vitest/coverage-v8':
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
@@ -229,10 +229,10 @@ importers:
         version: 8.75.0(eslint@10.16.0)(typescript@5.9.3)
       vite:
         specifier: 8.4.2
-        version: 8.4.2(@types/node@24.10.1)
+        version: 8.4.2(@types/node@26.6.11)
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@24.10.1)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.10.1))
+        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@26.6.11))
 
   adapters/crystal-reports:
     dependencies:
@@ -266,7 +266,7 @@ importers:
         version: link:../../packages/shared
       mysql2:
         specifier: 3.26.1
-        version: 3.26.1(@types/node@24.10.1)
+        version: 3.26.1(@types/node@26.6.11)
     devDependencies:
       rimraf:
         specifier: 6.1.4
@@ -825,9 +825,6 @@ packages:
 
   '@types/mssql@12.3.2':
     resolution: {integrity: sha512-p3t4s6jfQETfbDMxOI3If81MefZ5njRiLV+Q7ikZ+iw/u6skoNQH2TNYnnXnHd40/cs/fToS0bnRPY+Rxg332A==}
-
-  '@types/node@24.10.1':
-    resolution: {integrity: sha512-GNWcUTRBgIRJD5zj+Tq0fKOJ5XZajIiBroOF0yvj2bSU1WvNdYS/dn9UxwsujGW4JX06dnHyjV2y9rRaybH0iQ==}
 
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
@@ -1930,9 +1927,6 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
-  undici-types@7.16.0:
-    resolution: {integrity: sha512-Zz+aZWSj8LE6zoxD+xrjh4VfkIG8Ya6LvYkZqtUQGJPZjYl53ypCaUwWqo7eI0x66KBGeRo+mlBEkMSeSZ38Nw==}
-
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
@@ -2407,10 +2401,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@types/node@24.10.1':
-    dependencies:
-      undici-types: 7.16.0
-
   '@types/node@26.6.11':
     dependencies:
       undici-types: 8.9.0
@@ -2538,7 +2528,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@24.10.1)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.10.1))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@26.6.11))
 
   '@vitest/istanbul-lib-coverage@2.1.1': {}
 
@@ -2546,14 +2536,14 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.1.1
 
-  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@24.10.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@26.6.11))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.2(@types/node@24.10.1)
+      vite: 8.4.2(@types/node@26.6.11)
 
   '@vitest/spy@5.1.2': {}
 
@@ -3189,9 +3179,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mysql2@3.26.1(@types/node@24.10.1):
+  mysql2@3.26.1(@types/node@26.6.11):
     dependencies:
-      '@types/node': 24.10.1
+      '@types/node': 26.6.11
       aws-ssl-profiles: 1.1.2
       generate-function: 2.3.1
       iconv-lite: 0.7.3
@@ -3545,8 +3535,6 @@ snapshots:
 
   typescript@5.9.3: {}
 
-  undici-types@7.16.0: {}
-
   undici-types@8.9.0: {}
 
   unpipe@1.0.0: {}
@@ -3557,7 +3545,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite@8.4.2(@types/node@24.10.1):
+  vite@8.4.2(@types/node@26.6.11):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -3565,14 +3553,14 @@ snapshots:
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 24.10.1
+      '@types/node': 26.6.11
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vitest@5.1.2(@types/node@24.10.1)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.10.1)):
+  vitest@5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@26.6.11)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@24.10.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@26.6.11))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -3583,10 +3571,10 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
-      vite: 8.4.2(@types/node@24.10.1)
+      vite: 8.4.2(@types/node@26.6.11)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 24.10.1
+      '@types/node': 26.6.11
       '@vitest/coverage-v8': 5.1.2(vitest@5.1.2)
     transitivePeerDependencies:
       - msw
