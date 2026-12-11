@@ -1,7 +1,11 @@
 /**
- * Migration and documentation contracts for OpenReportOps.
+ * Migration assessment and documentation generation for OpenReportOps.
  *
- * Documentation generation and migration assessment are implemented in Phases 2
- * and 5. Phase 0 fixes the document model so output is stable and diffable.
+ * Documentation is deterministic, so generated output can be committed and reviewed without producing
+ * a spurious diff on every run. Assessment is deliberately coarse and reports an `unknown` effort when
+ * part of the report was never read, because a numeric estimate would imply a precision this analysis
+ * does not have.
  */
+export * from './assess.js';
+export * from './document.js';
 export * from './types.js';

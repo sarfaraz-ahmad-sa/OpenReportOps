@@ -38,5 +38,12 @@ export interface MigrationAssessment {
   readonly blockers: readonly Diagnostic[];
   /** Mechanical work that can be scripted or automated. */
   readonly automatable: readonly Diagnostic[];
+  /**
+   * Notes about the assessment itself, not about the report.
+   *
+   * Separate from `automatable` so a reader is not told there is work to do when the only remark is
+   * that no target platform was supplied.
+   */
+  readonly notes: readonly Diagnostic[];
   readonly definition: ReportDefinition;
 }

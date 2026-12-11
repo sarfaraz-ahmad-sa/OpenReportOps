@@ -432,7 +432,11 @@ function reference(
     readonly column?: string;
   } = {},
 ): ReportReference {
-  const normalized = normalizeIdentifier(name);
+  // A subreport target is a file path, not a SQL identifier. `normalizeIdentifier` applies SQL quoting
+  // rules — it strips leading punctuation — so running a path through it rewrote
+  // `./customer-address.json` into `/customer-address.json`, which matched no declared subreport and
+  // produced a false "subreport missing" warning.
+  const normalized = kind === 'subreport' ? name : normalizeIdentifier(name);
   return {
     // Ids are stable across runs so comparisons and generated documentation are diffable.
     id: `${kind}:${normalized}${extras.origin === undefined ? '' : `@${extras.origin}`}`,

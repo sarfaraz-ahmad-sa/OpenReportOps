@@ -270,7 +270,9 @@ function makeReference(
   confidence: Confidence,
   origin: string,
 ): ReportReference {
-  const normalized = normalizeIdentifier(name);
+  // A subreport target is a file path rather than a SQL identifier, so it is preserved verbatim:
+  // the identifier rule would rewrite `./child.rpt` into `/child.rpt` and match nothing.
+  const normalized = kind === 'subreport' ? name : normalizeIdentifier(name);
   const separator = normalized.lastIndexOf('.');
   if (kind !== 'database-table' || separator <= 0) {
     return {
