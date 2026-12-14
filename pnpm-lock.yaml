@@ -265,8 +265,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/shared
       mysql2:
-        specifier: 3.26.1
-        version: 3.26.1(@types/node@24.10.1)
+        specifier: 3.26.6
+        version: 3.26.6(@types/node@24.10.1)
     devDependencies:
       rimraf:
         specifier: 6.1.4
@@ -1589,8 +1589,8 @@ packages:
     engines: {node: '>=18.19.0'}
     hasBin: true
 
-  mysql2@3.26.1:
-    resolution: {integrity: sha512-oaKGziozCVXn3/UQyGIvtSqdWyjbPx04+7/p9QAWOmPkUVSirQpzYaiT6stQys2dOeakrHvM4q46YUXpmUkt8w==}
+  mysql2@3.26.6:
+    resolution: {integrity: sha512-Yspjv8EiJ/L5e7F4I/bOGyMBr46WMRlEwouEBQPmZmGoYVwbAPLcgJC8ebULQ9kmTguLoB9YwKWGCTfJeDPg7g==}
     engines: {node: '>= 8.0'}
     peerDependencies:
       '@types/node': '>= 8'
@@ -3189,7 +3189,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  mysql2@3.26.1(@types/node@24.10.1):
+  mysql2@3.26.6(@types/node@24.10.1):
     dependencies:
       '@types/node': 24.10.1
       aws-ssl-profiles: 1.1.2
