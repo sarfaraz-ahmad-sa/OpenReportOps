@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Third-party notices
-
-OpenReportOps depends only on permissively licensed open-source packages
-(MIT, ISC, BSD, and Apache-2.0). It does not depend on, bundle, wrap, or
-redistribute any SAP, Crystal Reports, or other proprietary vendor SDK. See
-docs/crystal-reports.md for the rules on contributing report fixtures.
