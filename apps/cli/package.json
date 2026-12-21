@@ -65,6 +65,6 @@
     "commander": "15.1.0"
   },
   "devDependencies": {
-    "rimraf": "6.1.4"
+    "rimraf": "6.1.5"
   }
 }
