@@ -55,6 +55,6 @@
     "mysql2": "3.26.1"
   },
   "devDependencies": {
-    "rimraf": "6.1.4"
+    "rimraf": "6.1.5"
   }
 }

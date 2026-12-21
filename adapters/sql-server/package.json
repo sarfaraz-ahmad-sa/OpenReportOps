@@ -55,6 +55,6 @@
   },
   "devDependencies": {
     "@types/mssql": "12.3.2",
-    "rimraf": "6.1.4"
+    "rimraf": "6.1.5"
   }
 }
