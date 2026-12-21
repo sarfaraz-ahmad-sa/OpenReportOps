@@ -52,7 +52,7 @@
   "dependencies": {
     "@openreportops/core": "workspace:*",
     "@openreportops/shared": "workspace:*",
-    "mysql2": "3.26.1"
+    "mysql2": "3.27.0"
   },
   "devDependencies": {
     "rimraf": "6.1.4"

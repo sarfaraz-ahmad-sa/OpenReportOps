@@ -51,7 +51,7 @@
   "dependencies": {
     "@openreportops/core": "workspace:*",
     "@openreportops/shared": "workspace:*",
-    "mssql": "12.8.4"
+    "mssql": "12.8.9"
   },
   "devDependencies": {
     "@types/mssql": "12.3.2",
