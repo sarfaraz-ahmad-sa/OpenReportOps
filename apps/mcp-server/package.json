@@ -53,7 +53,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@openreportops/analyzers": "workspace:*",
     "@openreportops/core": "workspace:*",
     "@openreportops/engine": "workspace:*",
