@@ -70,8 +70,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Notes
 
-- Phase 0 only. No parser, analyzer, validator, CLI command, or MCP tool is
-  implemented yet. Capability flags and documentation state this explicitly.
+- Crystal Reports `.rpt` binary parsing is intentionally unsupported; features
+  that require a licensed SAP runtime remain marked `unverified`.
+- See [docs/roadmap.md](docs/roadmap.md) for phase-level status.
 
 ## [0.1.0] - Unreleased
 
